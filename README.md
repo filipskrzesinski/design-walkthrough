@@ -8,12 +8,12 @@ Current version: **1.3.1**.
 
 ## Install
 
-The repository is private. Authenticate with an account that has access, using your existing Git credentials, GitHub CLI, or SSH. The installer reuses that authentication.
+Install directly from the repository with the standard Skills CLI.
 
 For a user-level install in Codex and Claude Code:
 
 ```sh
-DISABLE_TELEMETRY=1 npx skills add filipskrzesinski/design-walkthrough \
+npx skills add filipskrzesinski/design-walkthrough \
   --skill design-walkthrough --global --agent codex --agent claude-code
 ```
 
@@ -24,14 +24,14 @@ For a project install, run the same command from the consuming project and omit 
 To pin this release, use `filipskrzesinski/design-walkthrough@v1.3.1` as the source. To preview discovery without installing:
 
 ```sh
-DISABLE_TELEMETRY=1 npx skills add filipskrzesinski/design-walkthrough --list
+npx skills add filipskrzesinski/design-walkthrough --list
 ```
 
 To update or remove this user-level install:
 
 ```sh
-DISABLE_TELEMETRY=1 npx skills update design-walkthrough --global
-DISABLE_TELEMETRY=1 npx skills remove design-walkthrough --global --agent codex --agent claude-code
+npx skills update design-walkthrough --global
+npx skills remove design-walkthrough --global --agent codex --agent claude-code
 ```
 
 You can also clone the repository and copy or link the complete `skills/design-walkthrough` folder into your agent's skills directory. Keep its assets and references together. This manual path does not require Node.js; updates are manual.
@@ -52,7 +52,7 @@ The [skill instructions](skills/design-walkthrough/SKILL.md) cover explanation, 
 
 The distributable skill is entirely inside `skills/design-walkthrough/`. Its `SKILL.md` declares the name, description, environment requirements, and version. Supporting code, references, examples, and fonts travel with that folder. Repository installation instructions stay in this README.
 
-The layout follows the [Agent Skills format](https://agentskills.io/specification). Installation, private authentication, and update behavior follow the [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
+The layout follows the [Agent Skills format](https://agentskills.io/specification). Installation and update behavior follow the [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
 
 ## Build an example
 
