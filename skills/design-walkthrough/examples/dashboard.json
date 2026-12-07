@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.1.0",
+  "title": "Explaining a dashboard change",
+  "back": {
+    "label": "Design Walkthrough",
+    "href": "planner.html"
+  },
+  "intro": [
+    "An analytics overview should expose the main patterns before the details. Compare the same two versions through three related decisions."
+  ],
+  "canvas": {
+    "width": 1200,
+    "height": 920
+  },
+  "preview": {
+    "type": "html",
+    "file": "dashboard.html",
+    "label": "Analytics dashboard"
+  },
+  "baselineState": "baseline",
+  "finalState": "final",
+  "states": [
+    {
+      "id": "baseline",
+      "label": "Original analytics dashboard"
+    },
+    {
+      "id": "final",
+      "label": "Revised analytics dashboard"
+    }
+  ],
+  "steps": [
+    {
+      "id": "metric-group",
+      "section": "What changed",
+      "title": "Treat the metrics as one group",
+      "body": [
+        "The separate cards become one shared container. Their relationship is easier to see, and each metric needs less framing."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "focus": [
+        {
+          "target": "metrics"
+        }
+      ],
+      "origin": "observed",
+      "evidence": [
+        {
+          "note": "The change is visible in the two fixture states. Reduced distraction is an interpretation of the visual result."
+        }
+      ],
+      "view": {
+        "desktop": {
+          "x": 56,
+          "y": 112,
+          "width": 620,
+          "height": 205
+        },
+        "mobile": {
+          "x": 56,
+          "y": 120,
+          "width": 352,
+          "height": 205
+        }
+      }
+    },
+    {
+      "id": "chart-noise",
+      "section": "What changed",
+      "title": "Let the chart carry the emphasis",
+      "body": [
+        "The vertical grid lines disappear, leaving horizontal references and the data curve. The revised color also belongs to the surrounding visual language."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "focus": [
+        {
+          "target": "chart"
+        }
+      ],
+      "origin": "observed",
+      "view": {
+        "desktop": {
+          "x": 52,
+          "y": 245,
+          "width": 1090,
+          "height": 390
+        },
+        "mobile": {
+          "x": 60,
+          "y": 270,
+          "width": 360,
+          "height": 340
+        }
+      }
+    },
+    {
+      "id": "overview-detail",
+      "section": "What changed",
+      "title": "Choose the information this view needs",
+      "body": [
+        "Show fewer columns in the overview. The simpler table puts the key metrics first; the edition view would need to retain the supporting detail."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "focus": [
+        {
+          "target": "performance",
+          "outline": true
+        }
+      ],
+      "origin": "observed",
+      "view": {
+        "desktop": {
+          "x": 60,
+          "y": 540,
+          "width": 590,
+          "height": 360
+        },
+        "mobile": {
+          "x": 88,
+          "y": 590,
+          "width": 350,
+          "height": 255
+        }
+      }
+    },
+    {
+      "id": "dashboard-summary",
+      "section": "Summary",
+      "body": [
+        "The overview now groups related metrics, reduces chart noise, and gives the tables a clearer supporting role."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "origin": "inferred"
+    }
+  ],
+  "provenance": {
+    "notes": [
+      "Demonstration fixture, not a real PR. The sequence is editorial. Visual observations are separate from inferred benefits."
+    ]
+  }
+}

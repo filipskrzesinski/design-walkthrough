@@ -1,0 +1,265 @@
+[
+  {
+    "fixture": "planner",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "actions": [
+      {
+        "step": "alignment-rules",
+        "state": "baseline",
+        "annotations": 3
+      },
+      {
+        "step": "unify-details",
+        "state": "final"
+      },
+      {
+        "step": "try-dividers",
+        "state": "dividers"
+      },
+      {
+        "step": "reconsider-dividers",
+        "state": "no-dividers"
+      },
+      {
+        "step": "action-weight",
+        "state": "baseline",
+        "annotations": 1
+      },
+      {
+        "step": "summary",
+        "side": "before",
+        "state": "baseline"
+      },
+      {
+        "step": "summary",
+        "side": "after",
+        "state": "final"
+      },
+      {
+        "step": "summary",
+        "side": "before",
+        "state": "baseline"
+      },
+      {
+        "step": "category-tokens",
+        "state": "tokens",
+        "focus": false
+      },
+      {
+        "step": "category-tokens",
+        "side": "before",
+        "state": "dividers",
+        "focus": false
+      },
+      {
+        "step": "unify-details",
+        "state": "final",
+        "focusReset": true
+      },
+      {
+        "step": "summary",
+        "side": "after",
+        "state": "final"
+      }
+    ]
+  },
+  {
+    "fixture": "planner",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "actions": [
+      {
+        "step": "alignment-rules",
+        "state": "baseline",
+        "annotations": 3,
+        "readable": true
+      },
+      {
+        "step": "separate-action",
+        "state": "toolbar",
+        "readable": true
+      },
+      {
+        "step": "summary",
+        "side": "after",
+        "state": "final"
+      }
+    ]
+  },
+  {
+    "fixture": "dashboard",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "actions": [
+      {
+        "step": "metric-group",
+        "side": "after",
+        "state": "final",
+        "annotations": 1
+      },
+      {
+        "step": "metric-group",
+        "side": "before",
+        "state": "baseline",
+        "annotations": 1
+      },
+      {
+        "step": "chart-noise",
+        "side": "after",
+        "state": "final",
+        "annotations": 1
+      },
+      {
+        "step": "dashboard-summary",
+        "side": "before",
+        "state": "baseline"
+      }
+    ]
+  },
+  {
+    "fixture": "slider",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "actions": [
+      {
+        "step": "starting-slider",
+        "state": "baseline"
+      },
+      {
+        "step": "full-surface",
+        "state": "full"
+      },
+      {
+        "step": "snap-targets",
+        "state": "snap"
+      },
+      {
+        "step": "slider-summary",
+        "state": "final"
+      }
+    ]
+  },
+  {
+    "fixture": "images",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "actions": [
+      {
+        "step": "settings-actions",
+        "side": "after",
+        "state": "final",
+        "annotations": 1
+      },
+      {
+        "step": "settings-actions",
+        "side": "before",
+        "state": "baseline",
+        "annotations": 1
+      },
+      {
+        "step": "settings-context",
+        "side": "after",
+        "state": "final",
+        "annotations": 1
+      }
+    ]
+  },
+  {
+    "fixture": "multi-scene",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "actions": [
+      {
+        "step": "desktop-home",
+        "state": "desktop-after",
+        "scene": "desktop",
+        "readable": true
+      },
+      {
+        "step": "desktop-home",
+        "side": "before",
+        "state": "desktop-before",
+        "focus": false
+      },
+      {
+        "step": "web-surfaces",
+        "state": "web-after",
+        "scene": "web",
+        "focusReset": true,
+        "readable": true
+      },
+      {
+        "step": "desktop-home",
+        "state": "desktop-before",
+        "scene": "desktop",
+        "focusReset": true,
+        "readable": true
+      }
+    ]
+  },
+  {
+    "fixture": "planner",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "input": "keyboard",
+    "actions": [
+      {
+        "step": "unify-details",
+        "state": "final"
+      },
+      {
+        "step": "try-dividers",
+        "state": "dividers"
+      },
+      {
+        "step": "reconsider-dividers",
+        "state": "no-dividers"
+      },
+      {
+        "step": "summary",
+        "side": "after",
+        "state": "final",
+        "readable": true
+      },
+      {
+        "step": "summary",
+        "side": "before",
+        "state": "baseline",
+        "readable": true
+      },
+      {
+        "step": "summary",
+        "side": "after",
+        "state": "final",
+        "readable": true
+      },
+      {
+        "step": "summary",
+        "side": "before",
+        "state": "baseline",
+        "readable": true
+      },
+      {
+        "step": "summary",
+        "replay": true,
+        "state": "final",
+        "readable": true
+      }
+    ]
+  }
+]

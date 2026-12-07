@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "Comparing two static versions",
+  "back": {
+    "label": "Design Walkthrough",
+    "href": "planner.html"
+  },
+  "intro": [
+    "Two SVG fixtures stand in for a supplied pair of screenshots. The viewer embeds both images and anchors each explanation to their shared design coordinates."
+  ],
+  "canvas": {
+    "width": 700,
+    "height": 500
+  },
+  "preview": {
+    "type": "images",
+    "reason": "Static SVG fixtures test the image fallback and state-specific focus rectangles."
+  },
+  "baselineState": "baseline",
+  "finalState": "final",
+  "states": [
+    {
+      "id": "baseline",
+      "label": "Original static settings layout",
+      "file": "image-before.svg"
+    },
+    {
+      "id": "final",
+      "label": "Revised static settings layout",
+      "file": "image-after.svg"
+    }
+  ],
+  "steps": [
+    {
+      "id": "settings-actions",
+      "section": "What changed",
+      "title": "Name and emphasize the action",
+      "body": [
+        "The action gains a specific label and a distinct position. The highlighted area uses different rectangles for the two versions."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "focus": [
+        {
+          "rect": {
+            "x": 440,
+            "y": 354,
+            "width": 152,
+            "height": 48
+          },
+          "radius": 24
+        }
+      ],
+      "beforeFocus": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 354,
+            "width": 484,
+            "height": 48
+          },
+          "radius": 10
+        }
+      ],
+      "origin": "observed"
+    },
+    {
+      "id": "settings-context",
+      "section": "What changed",
+      "title": "Give the choices more context",
+      "body": [
+        "Each choice gains a short explanation. These are static comparison images; the represented toggles are not operable controls."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "focus": [
+        {
+          "rect": {
+            "x": 108,
+            "y": 174,
+            "width": 484,
+            "height": 150
+          }
+        }
+      ],
+      "origin": "observed"
+    }
+  ]
+}

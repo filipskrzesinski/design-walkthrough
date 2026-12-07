@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "1.1.0",
+  "title": "Refining Daybook",
+  "back": {
+    "label": "Design walkthroughs",
+    "href": "multi-scene.html"
+  },
+  "intro": [
+    "A daily planner already has a clear structure. Refine the action, alignment, and task metadata without changing how the screen works."
+  ],
+  "canvas": {
+    "width": 700,
+    "height": 750
+  },
+  "preview": {
+    "type": "html",
+    "file": "planner.html",
+    "label": "Daybook interactive planner",
+    "defaults": {
+      "--floating": 0,
+      "--align": 0,
+      "--dividers": 1,
+      "--link-dividers": 0,
+      "--tokens": 0,
+      "--unify": 0
+    }
+  },
+  "baselineState": "baseline",
+  "finalState": "final",
+  "states": [
+    {
+      "id": "baseline",
+      "label": "Original planner",
+      "values": {}
+    },
+    {
+      "id": "toolbar",
+      "label": "Primary action separated from the toolbar",
+      "values": {
+        "--floating": 1
+      }
+    },
+    {
+      "id": "alignment",
+      "label": "Shared section alignment",
+      "values": {
+        "--floating": 1,
+        "--align": 1
+      }
+    },
+    {
+      "id": "dividers",
+      "label": "Separators added to supporting destinations",
+      "values": {
+        "--floating": 1,
+        "--align": 1,
+        "--link-dividers": 1
+      }
+    },
+    {
+      "id": "tokens",
+      "label": "Categories represented as small tokens",
+      "values": {
+        "--floating": 1,
+        "--align": 1,
+        "--link-dividers": 1,
+        "--tokens": 1
+      }
+    },
+    {
+      "id": "no-dividers",
+      "label": "Separators removed from both lists",
+      "values": {
+        "--floating": 1,
+        "--align": 1,
+        "--dividers": 0,
+        "--tokens": 1
+      }
+    },
+    {
+      "id": "final",
+      "label": "Final planner",
+      "values": {
+        "--floating": 1,
+        "--align": 1,
+        "--dividers": 0,
+        "--tokens": 1,
+        "--unify": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "action-weight",
+      "section": "Critique",
+      "title": "Competing emphasis",
+      "body": [
+        "The toolbar gives both actions similar weight. The create action needs a clearer place in the hierarchy."
+      ],
+      "state": "baseline",
+      "focus": [
+        {
+          "target": "toolbar",
+          "radius": 40
+        }
+      ],
+      "origin": "observed",
+      "view": {
+        "mobile": {
+          "x": 96,
+          "y": 430,
+          "width": 508,
+          "height": 220
+        }
+      }
+    },
+    {
+      "id": "alignment-rules",
+      "section": "Critique",
+      "title": "Several starting edges",
+      "body": [
+        "The heading, tasks, and supporting links start at different edges. These offsets make one simple column harder to scan."
+      ],
+      "state": "baseline",
+      "focus": [
+        {
+          "target": "heading",
+          "kind": "vline"
+        },
+        {
+          "target": "tasks",
+          "kind": "vline"
+        },
+        {
+          "target": "links",
+          "kind": "vline"
+        }
+      ],
+      "origin": "observed",
+      "view": {
+        "mobile": {
+          "x": 106,
+          "y": 50,
+          "width": 488,
+          "height": 450
+        }
+      }
+    },
+    {
+      "id": "metadata-weight",
+      "section": "Critique",
+      "title": "Metadata competes with the task",
+      "body": [
+        "The category reads as another line of task text. Its weight and position compete with the task itself."
+      ],
+      "state": "baseline",
+      "focus": [
+        {
+          "target": "category"
+        }
+      ],
+      "origin": "observed",
+      "view": {
+        "mobile": {
+          "x": 118,
+          "y": 110,
+          "width": 464,
+          "height": 275
+        }
+      }
+    },
+    {
+      "id": "separate-action",
+      "section": "Decisions",
+      "title": "Give the primary action its own place",
+      "body": [
+        "Separate the create action from the supporting control. Its lighter surface and position on the right make it easier to find."
+      ],
+      "state": "toolbar",
+      "focus": [
+        {
+          "target": "toolbar",
+          "radius": 30
+        }
+      ],
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 96,
+          "y": 430,
+          "width": 508,
+          "height": 220
+        }
+      }
+    },
+    {
+      "id": "share-edges",
+      "section": "Decisions",
+      "title": "Bring the sections into alignment",
+      "body": [
+        "Align the heading and supporting links with the list. Fewer starting edges give the column a clearer structure."
+      ],
+      "state": "alignment",
+      "focus": [
+        {
+          "target": "heading",
+          "kind": "vline"
+        },
+        {
+          "target": "links",
+          "kind": "vline"
+        }
+      ],
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 106,
+          "y": 50,
+          "width": 488,
+          "height": 450
+        }
+      }
+    },
+    {
+      "id": "try-dividers",
+      "section": "Decisions",
+      "title": "Try a consistent separator treatment",
+      "body": [
+        "Add a separator between the supporting links. This makes their treatment consistent with the task list."
+      ],
+      "state": "dividers",
+      "focus": [
+        {
+          "target": "links"
+        }
+      ],
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 112,
+          "y": 335,
+          "width": 476,
+          "height": 180
+        }
+      }
+    },
+    {
+      "id": "category-tokens",
+      "section": "Decisions",
+      "title": "Distinguish categories from user text",
+      "body": [
+        "Use a small token for the category. The shape distinguishes metadata from user text and lets each task occupy less space."
+      ],
+      "state": "tokens",
+      "focus": [
+        {
+          "target": "category",
+          "radius": 16
+        }
+      ],
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 118,
+          "y": 110,
+          "width": 464,
+          "height": 275
+        }
+      }
+    },
+    {
+      "id": "reconsider-dividers",
+      "section": "Decisions",
+      "title": "Reconsider the separators",
+      "body": [
+        "Remove the separators from both lists. The compact rows already provide enough structure, so the extra lines add little."
+      ],
+      "state": "no-dividers",
+      "focus": [
+        {
+          "target": "tasks"
+        }
+      ],
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 118,
+          "y": 110,
+          "width": 464,
+          "height": 275
+        }
+      }
+    },
+    {
+      "id": "unify-details",
+      "section": "Decisions",
+      "title": "Unify the remaining details",
+      "body": [
+        "Match the supporting controls in color and stroke weight. Keep the accent on the task that needs attention."
+      ],
+      "state": "final",
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 118,
+          "y": 110,
+          "width": 464,
+          "height": 275
+        }
+      }
+    },
+    {
+      "id": "summary",
+      "section": "Summary",
+      "body": [
+        "The screen keeps its original structure. A clearer action, shared alignment, and quieter metadata make it easier to scan."
+      ],
+      "comparison": {
+        "before": "baseline",
+        "after": "final"
+      },
+      "origin": "illustrative",
+      "view": {
+        "mobile": {
+          "x": 100,
+          "y": 110,
+          "width": 500,
+          "height": 520
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "notes": [
+      "Reconstructed demonstration. The intermediate states explain the changes; they are not a recovered history of a real product."
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion":"1.1.0",
+  "title":"Keep session controls with the chat",
+  "intro":["A small change affects desktop and web in different ways. Review each context at its own scale."],
+  "provenance":{"notes":["Standalone HTML fixtures illustrate a multi-platform change. They are not a parity-certified rendering of a production PR. Surrounding page content is simplified."],"sources":[{"id":"fixture","title":"Component fixture","author":"agent","note":"Both endpoint states are defined in the local HTML components."}]},
+  "scenes":[
+    {"id":"desktop","label":"Desktop split view","canvas":{"width":800,"height":440,"minTextSize":14},"preview":{"type":"html","file":"session-desktop.html"},"baselineState":"desktop-before","finalState":"desktop-after"},
+    {"id":"web","label":"Web chat header","canvas":{"width":560,"height":400,"minTextSize":14},"preview":{"type":"html","file":"session-web.html"},"baselineState":"web-before","finalState":"web-after"}
+  ],
+  "states":[
+    {"id":"desktop-before","scene":"desktop","label":"Session list beside the item"},
+    {"id":"desktop-after","scene":"desktop","label":"Session list beside the chat"},
+    {"id":"web-before","scene":"web","label":"Web controls without separate surfaces"},
+    {"id":"web-after","scene":"web","label":"Web controls in separate surfaces"}
+  ],
+  "steps":[
+    {"id":"desktop-home","section":"Desktop","title":"Keep the list with the conversation","body":["Move the session list to the chat bar. This groups the list with the conversation, while the item bar keeps its layout controls. Chat tabs have less space."],"comparison":{"before":"desktop-before","after":"desktop-after"},"view":{"desktop":{"x":28,"y":52,"width":744,"height":250},"mobile":{"x":32,"y":60,"width":390,"height":190}},"focus":[{"target":"chat-list","radius":8}],"beforeFocus":[{"target":"item-list","radius":8}],"sources":["fixture"]},
+    {"id":"web-surfaces","section":"Web","title":"Separate the two controls","body":["Give the session list and layout control their own surfaces. Their positions stay familiar, while each control has a clearer boundary."],"comparison":{"before":"web-before","after":"web-after"},"view":{"desktop":{"x":56,"y":56,"width":448,"height":250},"mobile":{"x":76,"y":68,"width":410,"height":180}},"focus":[{"target":"web-controls","outline":true,"radius":22}],"sources":["fixture"]}
+  ]
+}

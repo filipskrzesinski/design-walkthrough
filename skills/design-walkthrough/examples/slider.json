@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "Developing a slider",
+  "back": {
+    "label": "Design Walkthrough",
+    "href": "planner.html"
+  },
+  "intro": [
+    "Change the value as you review the decisions. The control keeps your input while its layout and behavior change."
+  ],
+  "canvas": {
+    "width": 700,
+    "height": 600,
+    "background": "#1b1b1b"
+  },
+  "preview": {
+    "type": "html",
+    "file": "slider.html",
+    "label": "Interactive opacity control"
+  },
+  "baselineState": "baseline",
+  "finalState": "final",
+  "states": [
+    {
+      "id": "baseline",
+      "label": "Separate label, value, and track"
+    },
+    {
+      "id": "full",
+      "label": "One surface for the slider"
+    },
+    {
+      "id": "snap",
+      "label": "Click assistance and target visualization"
+    },
+    {
+      "id": "final",
+      "label": "Complete interactive slider"
+    }
+  ],
+  "steps": [
+    {
+      "id": "starting-slider",
+      "section": "Direction",
+      "title": "Start with a familiar control",
+      "body": [
+        "A label and editable value sit above a conventional range input. Drag the handle, use the arrow keys, or enter an exact number."
+      ],
+      "state": "baseline",
+      "origin": "observed"
+    },
+    {
+      "id": "full-surface",
+      "section": "Decisions",
+      "title": "Use the surface as the control",
+      "body": [
+        "The label and value move into the track. The whole row becomes a drag target, while the fill communicates the selected proportion."
+      ],
+      "state": "full",
+      "origin": "illustrative"
+    },
+    {
+      "id": "snap-targets",
+      "section": "Decisions",
+      "title": "Assist clicks without limiting dragging",
+      "body": [
+        "A click near a decile snaps to that value. Dragging and keyboard input keep precise control.",
+        "Use Show Targets to inspect the teaching overlay. This control belongs to the demonstration; it is separate from the walkthrough's own annotations."
+      ],
+      "state": "snap",
+      "origin": "illustrative"
+    },
+    {
+      "id": "slider-summary",
+      "section": "Summary",
+      "title": "Try the resulting control",
+      "body": [
+        "The value remains editable and survives jumps between presentation steps. The example demonstrates how custom interactive previews can share the same presentation engine."
+      ],
+      "state": "final",
+      "origin": "illustrative"
+    }
+  ]
+}

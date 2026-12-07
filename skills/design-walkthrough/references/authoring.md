@@ -1,0 +1,111 @@
+# Authoring contract, version 1.2
+
+The builder accepts 1.0.0, 1.1.0, and 1.2.0 manifests. It normalizes them into scenes. Existing exported files keep their original runtime until rebuilt.
+
+## A scene is one coherent context
+
+Keep global `states` and `steps`. Each scene owns a canvas, preview, and complete endpoint pair. State ids are unique across the document; a state names its scene. This avoids using one screen as the nominal original/final for an unrelated collection of screens.
+
+```json
+{
+  "schemaVersion": "1.1.0",
+  "title": "Keep the list with the conversation",
+  "intro": ["Review the desktop and web changes in their own context."],
+  "scenes": [{
+    "id": "desktop", "label": "Desktop split view",
+    "canvas": {"width": 800, "height": 440},
+    "preview": {"type": "html", "file": "desktop.html"},
+    "baselineState": "desktop-before", "finalState": "desktop-after"
+  }],
+  "states": [
+    {"id": "desktop-before", "scene": "desktop", "label": "Original desktop bar"},
+    {"id": "desktop-after", "scene": "desktop", "label": "Revised desktop bar"}
+  ],
+  "steps": [{
+    "id": "list-home", "section": "Desktop", "title": "Keep the list with the conversation",
+    "body": ["Move the session list to the chat bar. Its position now reflects its relationship to the conversation."],
+    "comparison": {"before": "desktop-before", "after": "desktop-after"},
+    "focus": [{"target": "session-list"}],
+    "view": {"mobile": {"x": 24, "y": 40, "width": 390, "height": 180}}
+  }]
+}
+```
+
+For a single scene, the original root `canvas`, `preview`, `baselineState`, and `finalState` fields remain supported. Use `examples/multi-scene.json` for separate contexts and `examples/planner.json` for cumulative states.
+
+## Decisions and text
+
+Each step has exactly one `state` or `comparison`. A cumulative `state` can name `from`; otherwise its preceding state in the same scene is the transition's start. A comparison supplies explicit endpoints. The sequence is editorial unless evidence establishes its chronology.
+
+`intro` and `body` are arrays of paragraph strings or list blocks, such as `{"items":["One","Two"],"ordered":true}`. Narrative text is rendered as text. Use 20–40 words for most steps and one useful design reason. See writing.md.
+
+On entry, a differing pair briefly shows Before and animates to After. `reveal:false` disables this for a step. A manual Before/After choice is remembered on revisit. Replay restores the automatic comparison. Focus resets to visible on entry, remains off through same-step comparison changes, and can be toggled with H.
+
+## Frame the scene
+
+`view` can contain `desktop` and `mobile` rectangles in full canvas coordinates. A single rectangle is shorthand for both. A scene can have a default view, overridden by a step. Full view temporarily restores the entire scene; Expand gives it the viewport.
+
+Keep a shared camera through the comparison. Both endpoint subjects must fit the frame. Use a mobile detail view for tall captures when fitting the whole screen makes labels illegible. A useful crop may show a control and its neighbors rather than the whole application.
+
+`canvas.maxScale` overrides the fit limit. Full scenes use a limit of 0.96; detail views can scale to 1.5 by default. `canvas.minTextSize` is an optional author hint about relevant source labels; it does not prove their legibility. `canvas.background` supplies the design canvas backing, not the surrounding editor chrome. Keep source corner radii and clipping in the preview; the viewer does not add a rounded frame over the design.
+
+The presentation uses the bundled editor, panel, control, and typography tokens. `chrome.theme` can be `system` (default), `light`, or `dark`. This changes only the walkthrough chrome; each preview keeps its own styles and recorded theme.
+
+## Prefer implementation-derived HTML
+
+Reuse the real component's markup and styles, tokens, fonts, icons, and assets. Bundle a focused component with stable props into a classic-script HTML document. Verify parity with the implementation at matched dimensions and state. Merely placing screenshots inside HTML does not make the UI a live reconstruction.
+
+The preview runs in a persistent sandboxed iframe with no parent DOM or network access. The builder inlines local CSS, scripts, images, and fonts. Paths must stay inside the manifest directory. Bundle modules, CSS imports, nested frames, and `srcset` first.
+
+The bridge sets `document.documentElement.dataset.state`, resets variables from `preview.defaults`, applies `state.values`, and dispatches `walkthrough:state` with the selected state in `event.detail`.
+
+```html
+<section data-focus="content" data-animate>...</section>
+<script>
+addEventListener('walkthrough:state', event => {
+  document.querySelector('.screen').dataset.final = String(event.detail.id === 'final');
+});
+</script>
+```
+
+Use CSS selectors, custom properties, or a complete rendering function. Every state variable needs a reset default. Preserve the reader's input separately from the visual preset; the iframe survives step changes.
+
+`data-focus` names a visible target. Keep names unique among visible elements. `data-animate` opts a wrapper without an authored transform into the 340ms layout transition. Do not mark both an ancestor and descendants. The overlay follows moving geometry. Custom animations must also respect `.reduce-motion`.
+
+## Use captures when they are more faithful
+
+Use `preview.type: "images"` with `preview.reason` explaining the choice. Each state has a local `file`; `kind` defaults to `image`, while `video` supplies native playback. Images and recordings are embedded. Prepare states on the declared canvas, with accurate labels. Captures support visible claims, not untested interactions.
+
+Focus entries use exactly one named `target` or coordinate `rect`. `beforeFocus` can use the original endpoint's positions. `kind` is `box`, `vline`, or `hline`; `edge` selects a line's right/bottom edge. `radius` sets corners. Large boxes default to an outline; `outline:true` makes that explicit, and `outline:false` opts into a filled large box.
+
+```json
+{"rect":{"x":40,"y":80,"width":240,"height":120},"outline":true,"radius":12}
+```
+
+## Put shared evidence in one place
+
+`provenance` accepts `revisions`, paragraph `notes`, and `sources`. It appears once under About this comparison. A source has `id`, `title` or `note`, optional `href`, and optional `author` of `human`, `agent`, or `unknown`. Step `sources` reference those ids. Keep unique step evidence in `evidence` entries with `note` and optional `href`.
+
+When a step mixes evidence types, use `claims`, such as:
+
+```json
+{"observation":{"status":"observed","source":"captures"},"rationale":{"status":"recorded","source":"d-013","author":"agent"}}
+```
+
+A status is `observed`, `recorded`, `inferred`, or `illustrative`. Legacy `origin` remains accepted, but separate claims can state who recorded a reason. Explain material uncertainty in the actual copy or evidence; metadata cannot repair an unsupported assertion.
+
+## Open a full design
+
+When an output path is supplied, each HTML scene gets a self-contained page in `<output-name>.designs/<scene-id>.html`. The toolbar link includes `#state=<selected-id>`. The full page initializes the same CSS values and component state, with no walkthrough chrome, focus overlays, or preview bridge. Opening the file directly defaults to that scene's final state.
+
+Use `preview.openHref` to link to an existing or hosted full design instead. That URL is used unchanged. `preview.openHref:false` hides the link and suppresses the extra file for that scene.
+
+Copy or host the `.designs` folder with the walkthrough to retain these links. The walkthrough itself still embeds everything needed for its own presentation. The lock records the standalone file hashes. For a host that publishes one file only, supply a valid hosted `openHref` or disable it; do not leave an inaccessible relative link.
+
+Use the available browser's inspect, annotation, or comment features for further iteration. The skill does not require a separate tuning, inspection, or commenting library.
+
+## Build and review
+
+`build.py --check` validates data and paths without encoding media. Warnings flag long copy, repeated notes, portrait framing, and unexplained image fallback. They are review prompts. `--json` emits a machine-readable report.
+
+The walkthrough embeds all assets needed for its presentation. Its lock records viewer version, input/renderer/output hashes, and linked standalone design hashes. Image-only exports omit the HTML adapter and bridge; embedded HTML previews still need that internal bridge. Keep the source files for editing and the original failed paths in verification records.

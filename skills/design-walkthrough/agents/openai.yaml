@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Walkthrough"
+  short_description: "Present design changes through interactive decisions"
+  default_prompt: "Use $design-walkthrough to turn these design changes into an interactive, evidence-based walkthrough."
