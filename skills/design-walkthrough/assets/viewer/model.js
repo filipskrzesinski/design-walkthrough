@@ -81,5 +81,5 @@
     return probe.stepTop >= top - 2 && probe.stepTop < probe.viewportHeight - 48 && visible >= Math.min(64, probe.stepHeight);
   }
 
-  return { version: '1.3.0', normalize, stateFor, pairFor, stepAt, viewFor, fit, navigationTop, readable };
+  return { version: '1.3.1', normalize, stateFor, pairFor, stepAt, viewFor, fit, navigationTop, readable };
 });

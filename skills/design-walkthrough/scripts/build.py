@@ -16,8 +16,8 @@ from urllib.parse import quote
 
 SKILL = Path(__file__).resolve().parents[1]
 VIEWER = SKILL / 'assets' / 'viewer'
-VERSION = '1.3.0'
-SUPPORTED = ('1.0.0', '1.1.0', '1.2.0', VERSION)
+VERSION = '1.3.1'
+SUPPORTED = ('1.0.0', '1.1.0', '1.2.0', '1.3.0', VERSION)
 ID = re.compile(r'^[a-z][a-z0-9-]*$')
 
 def require(condition, message):

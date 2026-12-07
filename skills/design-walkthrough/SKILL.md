@@ -1,6 +1,8 @@
 ---
 name: design-walkthrough
 description: Present design changes as an interactive explanation of decisions. Use for screenshots, versions, commits, diffs, PRs, completed design work, or a request to refine and explain a design. Supports visual design, UX, information architecture, and flows with source-matched HTML previews, focused scenes, and animated comparisons.
+metadata:
+  version: "1.3.1"
 ---
 
 # Design walkthrough

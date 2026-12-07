@@ -4,17 +4,37 @@ Turn design changes into an interactive explanation of the decisions behind them
 
 The viewer includes animated Before/After comparisons, focused scenes, blue overlays that can be hidden, and full-design links. Its styles, scripts, fonts, and examples are bundled. Preview documents retain their own design.
 
-Current version: **1.3.0**.
+Current version: **1.3.1**.
 
 ## Install
 
-Clone this private repository using an account with access. Copy or link the complete `skills/design-walkthrough` folder into the user-level skills directory used by the agent. Keep its assets and references together.
+The repository is private. Authenticate with an account that has access, using your existing Git credentials, GitHub CLI, or SSH. The installer reuses that authentication.
 
-Common locations:
+For a user-level install in Codex and Claude Code:
 
-- Codex: `~/.codex/skills/design-walkthrough`
-- Claude: `~/.claude/skills/design-walkthrough`
-- Shared agents: `~/.agents/skills/design-walkthrough`
+```sh
+DISABLE_TELEMETRY=1 npx skills add filipskrzesinski/design-walkthrough \
+  --skill design-walkthrough --global --agent codex --agent claude-code
+```
+
+This optional installer requires Node.js 22.20 or later. It keeps a shared copy under `~/.agents/skills/design-walkthrough` and links it into agent-specific locations where needed. Omit the `--agent` options to choose other agents.
+
+For a project install, run the same command from the consuming project and omit `--global`. Commit the generated `skills-lock.json`; another checkout can restore it with `npx skills install`.
+
+To pin this release, use `filipskrzesinski/design-walkthrough@v1.3.1` as the source. To preview discovery without installing:
+
+```sh
+DISABLE_TELEMETRY=1 npx skills add filipskrzesinski/design-walkthrough --list
+```
+
+To update or remove this user-level install:
+
+```sh
+DISABLE_TELEMETRY=1 npx skills update design-walkthrough --global
+DISABLE_TELEMETRY=1 npx skills remove design-walkthrough --global --agent codex --agent claude-code
+```
+
+You can also clone the repository and copy or link the complete `skills/design-walkthrough` folder into your agent's skills directory. Keep its assets and references together. This manual path does not require Node.js; updates are manual.
 
 ## Use
 
@@ -27,6 +47,12 @@ Ask the agent to use `design-walkthrough`, for example:
 > Refine this screen and explain the choices.
 
 The [skill instructions](skills/design-walkthrough/SKILL.md) cover explanation, composition, faithful previews, and bounded verification.
+
+## Repository format
+
+The distributable skill is entirely inside `skills/design-walkthrough/`. Its `SKILL.md` declares the name, description, environment requirements, and version. Supporting code, references, examples, and fonts travel with that folder. Repository installation instructions stay in this README.
+
+The layout follows the [Agent Skills format](https://agentskills.io/specification). Installation, private authentication, and update behavior follow the [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
 
 ## Build an example
 
