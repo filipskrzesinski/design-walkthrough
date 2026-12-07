@@ -4,11 +4,7 @@ Turn design changes into an interactive explanation of the decisions behind them
 
 The viewer includes animated Before/After comparisons, focused scenes, blue overlays that can be hidden, and full-design links. Its styles, scripts, fonts, and examples are bundled. Preview documents retain their own design.
 
-Current version: **1.3.1**.
-
 ## Install
-
-Install directly from the repository with the standard Skills CLI.
 
 For a user-level install in Codex and Claude Code:
 
@@ -17,15 +13,7 @@ npx skills add filipskrzesinski/design-walkthrough \
   --skill design-walkthrough --global --agent codex --agent claude-code
 ```
 
-This optional installer requires Node.js 22.20 or later. It keeps a shared copy under `~/.agents/skills/design-walkthrough` and links it into agent-specific locations where needed. Omit the `--agent` options to choose other agents.
-
-For a project install, run the same command from the consuming project and omit `--global`. Commit the generated `skills-lock.json`; another checkout can restore it with `npx skills install`.
-
-To pin this release, use `filipskrzesinski/design-walkthrough@v1.3.1` as the source. To preview discovery without installing:
-
-```sh
-npx skills add filipskrzesinski/design-walkthrough --list
-```
+The installer requires Node.js 22.20 or later. Omit `--global` to install in the current project, or omit the `--agent` options to choose other agents.
 
 To update or remove this user-level install:
 
@@ -34,7 +22,7 @@ npx skills update design-walkthrough --global
 npx skills remove design-walkthrough --global --agent codex --agent claude-code
 ```
 
-You can also clone the repository and copy or link the complete `skills/design-walkthrough` folder into your agent's skills directory. Keep its assets and references together. This manual path does not require Node.js; updates are manual.
+For a manual install, copy or link the complete `skills/design-walkthrough` folder into your agent's skills directory. Keep its assets and references together.
 
 ## Use
 
@@ -50,7 +38,7 @@ The [skill instructions](skills/design-walkthrough/SKILL.md) cover explanation, 
 
 ## Repository format
 
-The distributable skill is entirely inside `skills/design-walkthrough/`. Its `SKILL.md` declares the name, description, environment requirements, and version. Supporting code, references, examples, and fonts travel with that folder. Repository installation instructions stay in this README.
+The complete skill lives in `skills/design-walkthrough/`, with its instructions, viewer, examples, and references.
 
 The layout follows the [Agent Skills format](https://agentskills.io/specification). Installation and update behavior follow the [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
 
