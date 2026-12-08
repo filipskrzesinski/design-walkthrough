@@ -2,7 +2,7 @@
 name: design-walkthrough
 description: Present design changes as an interactive explanation of decisions. Use for screenshots, versions, commits, diffs, PRs, completed design work, or a request to refine and explain a design. Supports visual design, UX, information architecture, and flows with source-matched HTML previews, focused scenes, and animated comparisons.
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
 ---
 
 # Design walkthrough
@@ -13,9 +13,9 @@ The bundled viewer styles the presentation. Keep preview styles, fonts, and asse
 
 ## Start with the decision
 
-1. Identify the task, audience, scope, and versions. Resolve exact revisions for a PR or diff. State a reasonable scope assumption; ask only when the choice would materially change the result.
+1. Identify the task, audience, scope, and whether the work is implemented, proposed, or mixed. Resolve exact revisions for a PR or diff. State a reasonable scope assumption; ask only when the choice would materially change the result.
 2. Inspect the changed implementation and the relevant description or design record. Include recorded alternatives and review iterations when they explain the choice. Distinguish human intent, agent-recorded reasoning, and your own assessment.
-3. Visually inspect one relevant bundled example before composing. Use the planner for cumulative refinement, the dashboard for a complete screen, the slider for interaction, and the multi-scene example for separate contexts. Reading a manifest alone does not establish how its scene works.
+3. Visually inspect one relevant bundled example, including a comparison and its reveal. Use the planner for cumulative refinement, the dashboard for a complete screen, the slider for interaction, and the multi-scene example for separate contexts. Reading a manifest alone does not establish how its scene works.
 4. Group the work by design question. A step may explain hierarchy, navigation, grouping, a flow, a system response, or a tradeoff. Related implementation edits can form one decision. Several variants of one decision can share a step.
 
 Read [writing.md](references/writing.md) and [composition.md](references/composition.md) before authoring. They set the explanation and framing standard. Read [refinement.md](references/refinement.md) only when doing new design work.
@@ -25,9 +25,10 @@ Read [writing.md](references/writing.md) and [composition.md](references/composi
 Choose the subject, the visible delta, the reason that matters, and the context needed to understand it. A short outline in the chat or working notes is enough; do not create a separate planning document by default.
 
 - Establish the problem when one exists. Then show the choice and its consequence. Use recorded alternatives when useful. Avoid forcing every retrospective into a fictional critique or chronological process.
-- Use a coherent scene at a useful scale. Separate platforms or unrelated screens. Additional views must clarify a relationship, such as a source and destination or two competing models.
+- Use a coherent scene at a useful scale. Separate contexts when their task or frame differs; local platform variants can share a scene. Additional views must clarify a relationship.
 - Keep the main copy near 20–40 words per step. Prefer a clear action and a useful reason. Put shared capture details and revision history in manifest provenance. A complex decision can need more; the copy warnings are prompts to edit, not hard limits.
 - Prefer a few complete decisions over a long inventory of properties. Do not omit a distinct user-facing change just to reach a target count.
+- Name what the comparison must show before building it. A rationale-only decision needs context, without an invented visual difference. Keep coupled changes together when an intermediate design would misrepresent the choice.
 
 ## Use a faithful preview
 
@@ -50,11 +51,11 @@ The walkthrough is a portable HTML file with a hash record. For live HTML scenes
 
 Build the first coherent scene and a representative comparison before capturing every variant or running a broad test sequence. Open it, check that the explanation and design agree, then share the draft link while completing the remaining work.
 
-Reuse relevant captures and existing component previews when they match the compared revisions. Inspect owning components and decision records; avoid broad repository tours. Use the coding agent's available browser to review the export. Do not install a browser stack or control library for this workflow.
+Reuse relevant captures and existing component previews when they match the compared revisions. Inspect owning components and decision records; avoid broad repository tours. Use the agent's browser or the project's existing browser automation. Do not install another browser stack by default. If neither is available, deliver a draft with visual verification marked incomplete.
 
 ## Verify the claim and the interaction
 
-Use [verification.md](references/verification.md). For an ordinary walkthrough, check the manifest, one representative desktop scene, the hardest mobile frame, and each distinct preview/interaction type. Exercise automatic change playback, Before/After, focus off, focus reset on the next step, and one later-to-earlier jump. Inspect raw designs with focus hidden. Include a scene switch when there are several scenes.
+Use [verification.md](references/verification.md). Static validation checks the manifest and resources. A fast browser pass checks comparison endpoints for preview errors and clipped subjects. Inspect representative desktop and narrow frames, each distinct interaction type, and one layout reveal. Check wheel-only navigation through the first and last decisions and back to Overview. Inspect raw designs with focus hidden.
 
 The communication check is separate: can the reader locate the subject, read the relevant labels, and understand the change at the delivered size? A fitted canvas and visible narrative are insufficient.
 

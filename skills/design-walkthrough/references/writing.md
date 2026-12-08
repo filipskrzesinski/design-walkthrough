@@ -16,6 +16,7 @@ Use an action title for a decision, a concrete issue title for a critique, or th
 - Avoid repeating "Before… After…" when the comparison already shows both. Describe the decision or the change in meaning.
 - Keep revisions, capture settings, code branches, and test history out of the main explanation unless they change the user's interpretation.
 - Put a material tradeoff next to its decision. Avoid an exhaustive costs section full of unrelated implementation details.
+- Check the scope of words such as everything, nothing, always, and faster. Name the actual content or behavior, and explain the mechanism when a benefit has not been measured.
 
 Aim for 20–40 body words per step. The builder warns above 45 words. A flow or architecture decision may need more context; edit for purpose rather than compliance with a count. Likewise, ten steps can be justified by ten distinct decisions. Merge steps that repeat one idea.
 
@@ -36,3 +37,5 @@ These are patterns for reasoning, not stock sentences to paste into unrelated wo
 An observed change, a recorded reason, and an inferred benefit can coexist in one step. Use separate claim metadata when that distinction matters. Record whether a reason came from a human, an agent, or an unknown author. An agent's prior note is a record of that agent's reasoning, not proof of human designer intent.
 
 Do not invent a chronology, rejected alternative, user test, or motivation. Explain an editorial sequence as editorial when readers could mistake it for work history. Keep that qualification once in shared provenance rather than repeating it in every paragraph.
+
+Read the visible copy against its evidence before delivery. A source link or an inferred-status label does not repair an unsupported sentence. When uncertainty could change the decision, state the open question in the artifact rather than leaving it only in the chat reply.

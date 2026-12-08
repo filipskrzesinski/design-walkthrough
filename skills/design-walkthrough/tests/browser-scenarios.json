@@ -261,5 +261,54 @@
         "readable": true
       }
     ]
+  },
+  {
+    "fixture": "planner",
+    "viewport": {
+      "width": 1440,
+      "height": 1100
+    },
+    "actions": [
+      {
+        "scroll": "top",
+        "overview": true,
+        "state": "baseline"
+      },
+      {
+        "scroll": "bottom",
+        "step": "summary",
+        "state": "final"
+      },
+      {
+        "scroll": "top",
+        "overview": true,
+        "state": "baseline"
+      }
+    ]
+  },
+  {
+    "fixture": "multi-scene",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "actions": [
+      {
+        "scroll": "top",
+        "overview": true,
+        "state": "desktop-before"
+      },
+      {
+        "scroll": "bottom",
+        "step": "web-surfaces",
+        "scene": "web",
+        "state": "web-after"
+      },
+      {
+        "scroll": "top",
+        "overview": true,
+        "state": "desktop-before"
+      }
+    ]
   }
 ]

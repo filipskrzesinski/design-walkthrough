@@ -45,7 +45,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn('\\u003c/script\\u003e',page)
             self.assertNotIn('<script>bad()',page)
             lock=json.loads(output.with_suffix('.lock.json').read_text())
-            self.assertEqual(lock['viewerVersion'],'1.3.1')
+            self.assertEqual(lock['viewerVersion'],'1.4.0')
             self.assertEqual(len(lock['outputSha256']),64)
             self.assertEqual(len(lock['rendererSha256']),64)
 
@@ -68,7 +68,9 @@ class BuildTests(unittest.TestCase):
 
     def test_check_does_not_encode_media(self):
         with patch.object(builder,'data_uri',side_effect=AssertionError('check should not embed')):
-            self.assertTrue(builder.check(ROOT/'examples/images.json')['valid'])
+            report=builder.check(ROOT/'examples/images.json')
+            self.assertTrue(report['valid'])
+            self.assertEqual(report['checks'],{'static':'passed','rendered':'not-run'})
 
     def test_copy_limits_warn_without_rejecting_a_complex_decision(self):
         data=self.fixture();data['steps'][0]['body']=[' '.join(['word']*70)]

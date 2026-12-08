@@ -43,21 +43,30 @@
     };
   }
 
-  function stepAt(rects, line) {
-    if (!rects.length || line < rects[0].top) return null;
-    const containing = rects.find(rect => rect.top <= line && rect.bottom > line);
-    if (containing) return containing.id;
-    return rects.reduce((best, rect) =>
-      Math.abs((rect.top + rect.bottom) / 2 - line) < Math.abs((best.top + best.bottom) / 2 - line) ? rect : best
-    ).id;
+  function navigationPlan(rects, viewportHeight, readingTop, trailing = 0) {
+    const inset = readingTop + 16;
+    const stops = [{ id: null, top: 0 }, ...rects.map(rect => ({ id: rect.id, top: Math.max(0, rect.top - inset) }))];
+    const last = rects[rects.length - 1];
+    const endSpace = last ? Math.max(0, viewportHeight - inset - (last.bottom - last.top) - trailing) : 0;
+    return { stops, endSpace };
+  }
+
+  function stepAt(stops, top, current) {
+    if (!stops.length) return null;
+    const distance = stop => Math.abs(stop.top - top);
+    const nearest = stops.reduce((best, stop) => distance(stop) < distance(best) ? stop : best);
+    const previous = stops.find(stop => stop.id === current);
+    const margin = previous ? Math.min(24, Math.abs(previous.top - nearest.top) / 4) : 0;
+    return previous && distance(previous) <= distance(nearest) + margin ? previous.id : nearest.id;
   }
 
   function viewFor(scene, step, mobile, context) {
     const full = { x: 0, y: 0, width: scene.canvas.width, height: scene.canvas.height };
     if (context) return full;
-    const view = step?.view || scene.view;
-    if (!view) return full;
-    return (mobile ? view.mobile || view.desktop : view.desktop) || (view.width ? view : full);
+    const at = (value, key) => value?.width ? value : value?.[key];
+    const key = mobile ? 'mobile' : 'desktop';
+    return at(step?.view, key) || at(scene.view, key)
+      || (mobile && (at(step?.view, 'desktop') || at(scene.view, 'desktop'))) || full;
   }
 
   function fit(width, height, canvas, mobile) {
@@ -69,10 +78,10 @@
     return { scale, width: canvas.width * scale, height: canvas.height * scale };
   }
 
-  function navigationTop(rect, scrollY, viewportHeight, readingTop, maxScroll) {
-    const available = viewportHeight - readingTop;
-    const inset = rect.height <= available - 32 ? (available - rect.height) / 2 : 16;
-    return Math.max(0, Math.min(maxScroll, scrollY + rect.top - readingTop - inset));
+  function coverage(rect, view) {
+    const width = Math.max(0, Math.min(rect.x + rect.width, view.x + view.width) - Math.max(rect.x, view.x));
+    const height = Math.max(0, Math.min(rect.y + rect.height, view.y + view.height) - Math.max(rect.y, view.y));
+    return rect.width && rect.height ? width * height / (rect.width * rect.height) : 0;
   }
 
   function readable(probe) {
@@ -81,5 +90,5 @@
     return probe.stepTop >= top - 2 && probe.stepTop < probe.viewportHeight - 48 && visible >= Math.min(64, probe.stepHeight);
   }
 
-  return { version: '1.3.1', normalize, stateFor, pairFor, stepAt, viewFor, fit, navigationTop, readable };
+  return { version: '1.4.0', normalize, stateFor, pairFor, navigationPlan, stepAt, viewFor, fit, coverage, readable };
 });

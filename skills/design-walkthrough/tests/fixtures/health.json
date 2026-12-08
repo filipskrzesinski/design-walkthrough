@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.3.1",
+  "title": "Preview diagnostics regression",
+  "intro": [
+    "This test deliberately references an absent Before target. The error must clear on After while its diagnostic record remains."
+  ],
+  "states": [
+    {
+      "id": "before",
+      "label": "Before addition"
+    },
+    {
+      "id": "after",
+      "label": "After addition"
+    }
+  ],
+  "steps": [
+    {
+      "id": "addition",
+      "section": "Regression",
+      "title": "Add a control",
+      "body": [
+        "The Before target is deliberately missing."
+      ],
+      "comparison": {
+        "before": "before",
+        "after": "after"
+      },
+      "focus": [
+        {
+          "target": "added"
+        }
+      ],
+      "view": {
+        "mobile": {
+          "x": 20,
+          "y": 20,
+          "width": 560,
+          "height": 360
+        }
+      }
+    },
+    {
+      "id": "clipped",
+      "section": "Regression",
+      "title": "Inspect a clipped target",
+      "body": [
+        "Coverage must report the part outside the camera, even with focus hidden."
+      ],
+      "state": "after",
+      "from": "after",
+      "focus": [
+        {
+          "target": "added"
+        }
+      ],
+      "view": {
+        "mobile": {
+          "x": 390,
+          "y": 80,
+          "width": 210,
+          "height": 260
+        }
+      }
+    },
+    {
+      "id": "healthy",
+      "section": "Regression",
+      "title": "Review a healthy state",
+      "body": [
+        "Current errors must be empty. History must retain the earlier failure."
+      ],
+      "state": "after",
+      "from": "after",
+      "focus": [
+        {
+          "target": "existing"
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "main",
+      "label": "Diagnostics preview",
+      "canvas": {
+        "width": 600,
+        "height": 400
+      },
+      "preview": {
+        "type": "html",
+        "file": "health.html"
+      },
+      "view": {
+        "desktop": {
+          "x": 20,
+          "y": 20,
+          "width": 560,
+          "height": 360
+        }
+      },
+      "baselineState": "before",
+      "finalState": "after"
+    }
+  ]
+}

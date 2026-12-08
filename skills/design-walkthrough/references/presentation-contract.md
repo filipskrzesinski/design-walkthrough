@@ -1,4 +1,4 @@
-# Presentation contract, version 1.3
+# Presentation contract
 
 The skill bundles its viewer, theme tokens, font, and interaction code. The scene, framing, and explanation follow the design decision rather than a fixed visual-polish template.
 
@@ -26,7 +26,7 @@ Focus marks use `selection-500`: blue in both themes. Their fill and edge derive
 
 ## Interaction contract
 
-1. Scrolling selects a decision, state, and focus together. Clicking a decision moves it into the readable area and holds it until the reader scrolls. A final card that cannot reach the viewport center must stay selected.
+1. Overview and every decision share the same scroll positions for loading, scrolling, and direct navigation. End spacing keeps the last position reachable. A brief settling delay and a small boundary margin prevent accidental changes during tiny scroll movements. Previous/Next provides precise selection.
 2. A differing pair reveals Before, then animates to After. A cumulative step can use an explicit `from` state. Rapid navigation cancels stale reveals.
 3. Before/After holds a complete endpoint. Manual choices are remembered on revisit. Replay restores the automatic reveal.
 4. Focus starts visible on step entry, can be hidden with the toolbar or H, and stays hidden through same-step comparisons. Large regions default to outlines.
@@ -34,6 +34,7 @@ Focus marks use `selection-500`: blue in both themes. Their fill and edge derive
 6. The preview is fixed so review-control focus cannot select another decision through browser scrolling. Camera clips are non-scrolling; focusing an HTML control cannot shift the crop.
 7. HTML scenes keep their document between steps. The reader's input is separate from presentation presets. An internal script coordinates state and geometry with the isolated preview.
 8. Keyboard selection and reduced motion resolve directly. Explicit replay remains available unless reduced motion is active.
+9. Current preview errors belong to the active step, state, and side. They clear on recovery; diagnostic history retains the failure for verification. Focus coverage reports clipped targets without changing the authored frame.
 
 ## Full design pages
 

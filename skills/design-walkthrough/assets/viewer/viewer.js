@@ -10,10 +10,12 @@
   const scenes = new Map(config.scenes.map(scene => [scene.id, scene]));
   const steps = new Map(config.steps.map(step => [step.id, step]));
   const stepNodes = new Map(), layers = new Map(), marks = new Map(), choices = new Map();
-  let active = null, resolved = config.baselineState, currentScene = states.get(resolved).scene;
+  let active, resolved = config.baselineState, currentScene = states.get(resolved).scene;
   let anchors = {}, scale = 1, view = null, focusVisible = true, context = false, expanded = false;
-  let positions = [], scrollScheduled = false, fitScheduled = false, resizing = false, reviewLock = false, selectionHeld = false, navigation = null;
-  let revealRevision = 0, reviewRevision = 0, revealTimer = null, revealing = false, renderRevision = 0, renderDone = null;
+  let positions = [], scrollTimer = null, fitScheduled = false, resizing = false, selectionHeld = false, navigation = null;
+  let revealRevision = 0, revealTimer = null, revealing = false, renderRevision = 0, renderDone = null;
+  let previewErrors = [];
+  const errorHistory = new Map();
   let savedFocus = null, savedOverflow = '';
 
   const el = (tag, className, text) => {
@@ -34,6 +36,8 @@
   }
   function icon(name) {
     const paths = {
+      previous: '<path d="m14 6-6 6 6 6"/>',
+      next: '<path d="m10 6 6 6-6 6"/>',
       replay: '<path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/>',
       focus: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="2"/>',
       context: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8v8H8z"/>',
@@ -130,6 +134,9 @@
     chapter.append(article);
     stepNodes.set(step.id, article);
   });
+  const endSpace = el('div', 'story-end');
+  endSpace.setAttribute('aria-hidden', 'true');
+  inner.append(endSpace);
   root.append(story);
 
   const preview = el('aside', 'preview');
@@ -161,6 +168,8 @@
     sideButtons[side] = button;
     comparison.append(button);
   });
+  const previousButton = tool('Previous decision', 'previous', event => move(-1, event.detail === 0));
+  const nextButton = tool('Next decision', 'next', event => move(1, event.detail === 0));
   const replayButton = tool('Replay change', 'replay', () => { choices.delete(active); reveal(false); });
   const focusButton = tool('Show focus overlays', 'focus', () => setFocus(!focusVisible));
   const contextButton = tool('Show full view', 'context', () => { context = !context; fit(); updateTools(); });
@@ -172,29 +181,46 @@
   openLink.rel = 'noopener noreferrer';
   openLink.append(icon('open'));
   openLink.hidden = true;
-  toolbar.append(comparison, replayButton, focusButton, contextButton, expandButton, openLink);
+  toolbar.append(previousButton, nextButton, comparison, replayButton, focusButton, contextButton, expandButton, openLink);
   surface.append(caption, toolbar);
   const status = el('p', 'sr-only');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   preview.append(status);
+  const errorNode = el('p', 'preview-error');
+  errorNode.hidden = true;
+  preview.append(errorNode);
 
+  function issue(message, code = 'preview') {
+    return { code, step: active || null, scene: currentScene, state: resolved, side: root.dataset.comparison, message };
+  }
+  function setErrors(errors) {
+    previewErrors = errors;
+    const serialized = JSON.stringify(errors);
+    if (root.dataset.previewErrors === serialized) return;
+    for (const entry of errors) {
+      const key = JSON.stringify(entry);
+      if (!errorHistory.has(key)) { errorHistory.set(key, entry); console.error(entry.message); }
+    }
+    root.dataset.previewErrors = serialized;
+    root.dataset.previewErrorHistory = JSON.stringify([...errorHistory.values()]);
+    if (errors.length) root.dataset.previewError = errors.map(entry => entry.message).join('; ');
+    else delete root.dataset.previewError;
+    errorNode.hidden = !errors.length;
+    errorNode.textContent = errors.map(entry => (entry.side === 'before' ? 'Before: ' : 'After: ') + entry.message).join('; ');
+  }
   function error(message) {
-    root.dataset.previewError = message;
-    let node = preview.querySelector('.preview-error');
-    if (!node) { node = el('p', 'preview-error'); preview.append(node); }
-    node.textContent = message;
-    console.error(message);
+    cancelReveal();
+    setErrors([...previewErrors.filter(entry => entry.message !== message), issue(message)]);
+  }
+  function validateFocus(focus) {
+    if (root.dataset.previewSettled !== 'true' || scenes.get(currentScene).preview.type !== 'html') return;
+    const missing = (focus || []).filter(mark => mark.target && !anchors[mark.target]);
+    setErrors([...previewErrors.filter(entry => entry.code !== 'focus'), ...missing.map(mark => issue('Missing preview target: ' + mark.target, 'focus'))]);
   }
   function settled() {
     root.dataset.previewSettled = 'true';
     draw();
-    const step = steps.get(active);
-    const focus = root.dataset.comparison === 'before' ? step?.beforeFocus || step?.focus : step?.focus;
-    if (scenes.get(currentScene).preview.type === 'html') {
-      const missing = (focus || []).filter(mark => mark.target && !anchors[mark.target]);
-      if (missing.length) error('Missing preview target: ' + missing.map(mark => mark.target).join(', '));
-    }
     const callback = renderDone;
     renderDone = null;
     if (callback) callback();
@@ -271,6 +297,7 @@
     root.dataset.scene = scene.id;
     root.dataset.previewSettled = 'false';
     delete root.dataset.renderedState;
+    setErrors([]);
     const layer = layerFor(scene);
     layers.forEach((value, key) => { value.node.hidden = key !== scene.id; if (key !== scene.id) value.images.forEach(image => { if (image.tagName === 'VIDEO') image.pause(); }); });
     shell.style.background = scene.canvas.background || 'transparent';
@@ -326,6 +353,7 @@
     context = false;
     root.dataset.activeStep = id || '';
     root.dataset.focusVisible = 'true';
+    intro.dataset.active = String(id === null);
     stepNodes.forEach((node, key) => {
       node.dataset.active = String(key === id);
       const title = node.querySelector('.step-title');
@@ -364,7 +392,10 @@
     contextButton.disabled = !(step?.view || scenes.get(currentScene)?.view);
     contextButton.setAttribute('aria-pressed', String(context));
     const index = config.steps.findIndex(item => item.id === active);
-    caption.textContent = scenes.get(currentScene).label + (index >= 0 ? ' · ' + (index + 1) + ' / ' + config.steps.length : '');
+    previousButton.disabled = !positions.length || index < 0;
+    nextButton.disabled = !positions.length || index === config.steps.length - 1;
+    previousButton.title = index === 0 ? 'Back to overview' : 'Previous decision';
+    caption.textContent = scenes.get(currentScene).label + (index >= 0 ? ' · ' + (index + 1) + ' / ' + config.steps.length : ' · Overview');
     const preview = scenes.get(currentScene).preview;
     openLink.hidden = !preview.openHref;
     if (!openLink.hidden) openLink.href = preview.openHref + (preview.openStateLinks ? '#state=' + encodeURIComponent(resolved) : '');
@@ -374,10 +405,11 @@
     const step = steps.get(active);
     const focus = root.dataset.comparison === 'before' ? step?.beforeFocus || step?.focus : step?.focus;
     const retained = new Set();
+    const coverage = [];
     let visible = 0;
     (focus || []).forEach((mark, index) => {
       const rect = mark.target ? anchors[mark.target] : mark.rect;
-      if (!rect || !view) return;
+      if (!rect || !view) { coverage.push({ target: mark.target || 'coordinates', visible: 0, missing: true }); return; }
       let { x, y, width, height } = rect;
       if (mark.kind === 'vline') { x += mark.edge === 'right' ? width : 0; width = 0; }
       if (mark.kind === 'hline') { y += mark.edge === 'bottom' ? height : 0; height = 0; }
@@ -390,6 +422,8 @@
         overlay.append(node);
       }
       node.dataset.target = mark.target || 'coordinates';
+      const visibleFraction = Math.round(model.coverage({ x, y, width: width || 4 / scale, height: height || 4 / scale }, view) * 10000) / 10000;
+      coverage.push({ target: node.dataset.target, visible: visibleFraction, rect: { x, y, width, height } });
       node.classList.toggle('outline', mark.outline === true || (mark.outline !== false && width * height > view.width * view.height * 0.18));
       Object.assign(node.style, {
         left: (x - view.x) * scale + 'px', top: (y - view.y) * scale + 'px',
@@ -401,9 +435,13 @@
     });
     for (const [key, node] of marks) if (!retained.has(key)) { node.remove(); marks.delete(key); }
     root.dataset.visibleAnnotations = String(focusVisible ? visible : 0);
+    root.dataset.focusCoverage = JSON.stringify(coverage);
+    validateFocus(focus);
   }
   function fit() {
     fitScheduled = false;
+    const inset = (toolbar.offsetHeight ? Math.ceil(surface.clientHeight - toolbar.offsetTop + 8) : 0) + 'px';
+    if (preview.style.getPropertyValue('--review-inset') !== inset) preview.style.setProperty('--review-inset', inset);
     const scene = scenes.get(currentScene);
     view = model.viewFor(scene, steps.get(active), mobile.matches, context);
     const cropped = view.width !== scene.canvas.width || view.height !== scene.canvas.height;
@@ -421,20 +459,29 @@
     draw();
   }
   function refreshPositions() {
-    positions = [...stepNodes].map(([id, node]) => {
+    if (expanded) return;
+    const rects = [...stepNodes].map(([id, node]) => {
       const rect = node.getBoundingClientRect();
       return { id, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
     });
+    const last = rects[rects.length - 1];
+    const trailing = endSpace.getBoundingClientRect().top + scrollY - last.bottom + Number.parseFloat(getComputedStyle(story).paddingBottom);
+    const plan = model.navigationPlan(rects, innerHeight, readingTop(), trailing);
+    positions = plan.stops;
+    const height = Math.ceil(plan.endSpace) + 'px';
+    if (endSpace.style.height !== height) endSpace.style.height = height;
   }
   function readingTop() { return mobile.matches ? preview.getBoundingClientRect().bottom : 0; }
-  function navigate(id, keyboard) {
-    const node = stepNodes.get(id);
-    if (!node) return;
-    reviewRevision += 1;
-    reviewLock = false;
+  function holdSelection() {
     selectionHeld = true;
-    const rect = node.getBoundingClientRect();
-    const target = model.navigationTop(rect, scrollY, innerHeight, readingTop(), document.documentElement.scrollHeight - innerHeight);
+    clearTimeout(scrollTimer);
+    root.dataset.scrolling = 'false';
+  }
+  function navigate(id, keyboard) {
+    const stop = positions.find(item => item.id === id);
+    if (!stop) return;
+    holdSelection();
+    const target = stop.top;
     const job = { start: scrollY, target, time: performance.now(), duration: keyboard || reduced.matches ? 0 : Math.min(420, Math.max(180, Math.abs(target - scrollY) * 0.15)) };
     navigation = job;
     root.dataset.navigating = 'true';
@@ -448,14 +495,25 @@
     }
     requestAnimationFrame(advance);
   }
-  function interrupt() { reviewRevision += 1; reviewLock = false; selectionHeld = false; navigation = null; root.dataset.navigating = 'false'; }
+  function move(direction, keyboard) {
+    const index = config.steps.findIndex(step => step.id === active);
+    const next = Math.max(-1, Math.min(config.steps.length - 1, index + direction));
+    navigate(next < 0 ? null : config.steps[next].id, keyboard);
+  }
+  function interrupt() {
+    selectionHeld = false;
+    navigation = null;
+    root.dataset.navigating = 'false';
+    onScroll();
+  }
   function onScroll() {
-    scrollScheduled = false;
-    // A chosen card can sit outside the scroll trigger at either end of the story.
-    if (navigation || expanded || resizing || reviewLock || selectionHeld) return;
-    const top = readingTop();
-    const id = model.stepAt(positions, scrollY + top + (innerHeight - top) / 2);
-    enter(id);
+    if (navigation || expanded || resizing || selectionHeld) return;
+    clearTimeout(scrollTimer);
+    root.dataset.scrolling = 'true';
+    scrollTimer = setTimeout(() => {
+      root.dataset.scrolling = 'false';
+      if (!navigation && !expanded && !selectionHeld) enter(model.stepAt(positions, scrollY, active));
+    }, 100);
   }
   function expand(value) {
     expanded = value;
@@ -468,36 +526,32 @@
       document.body.style.overflow = 'hidden';
       preview.setAttribute('role', 'dialog');
       preview.setAttribute('aria-modal', 'true');
-      expandButton.focus();
+      expandButton.focus({ preventScroll: true });
     } else {
       document.body.style.overflow = savedOverflow;
       preview.removeAttribute('role');
       preview.removeAttribute('aria-modal');
-      savedFocus?.focus();
+      savedFocus?.focus({ preventScroll: true });
+      refreshPositions();
     }
     fit();
   }
 
-  addEventListener('scroll', () => {
-    if (!scrollScheduled) { scrollScheduled = true; requestAnimationFrame(onScroll); }
-  }, { passive: true });
-  // Browser focus can scroll a pinned control's ancestor. Keep its decision in view.
+  addEventListener('scroll', onScroll, { passive: true });
+  // Review controls hold the current decision until the reader scrolls again.
   function retainDecision() {
-    const revision = ++reviewRevision;
-    reviewLock = true;
+    holdSelection();
+    const selected = active;
     requestAnimationFrame(() => {
+      if (active !== selected || navigation) return;
       const node = stepNodes.get(active);
       if (node && !expanded) {
         const rect = node.getBoundingClientRect();
         if (!model.readable({ stepTop: rect.top, stepBottom: rect.bottom, stepHeight: rect.height, readingTop: readingTop(), viewportHeight: innerHeight })) navigate(active, true);
       }
-      requestAnimationFrame(() => {
-        if (revision !== reviewRevision) return;
-        reviewLock = false;
-      });
     });
   }
-  toolbar.addEventListener('pointerdown', retainDecision);
+  preview.addEventListener('pointerdown', retainDecision);
   preview.addEventListener('focusin', retainDecision);
   addEventListener('wheel', interrupt, { passive: true });
   addEventListener('touchstart', interrupt, { passive: true });
@@ -516,25 +570,37 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-  addEventListener('hashchange', () => navigate(decodeURIComponent(location.hash.slice(1)), true));
+  addEventListener('hashchange', () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || steps.has(id)) navigate(id || null, true);
+  });
   function onResize() {
     if (resizing) return;
     resizing = true;
+    holdSelection();
     const selected = active;
     requestAnimationFrame(() => {
       refreshPositions();
       fit();
-      if (selected && !expanded) navigate(selected, true);
+      if (selected !== undefined && !expanded) navigate(selected, true);
       resizing = false;
     });
   }
   addEventListener('resize', onResize);
   mobile.addEventListener('change', onResize);
-  reduced.addEventListener('change', () => { cancelReveal(); setState(pair()[choices.get(active) || 'after'], false); updateTools(); });
-  new ResizeObserver(() => { if (!fitScheduled) { fitScheduled = true; requestAnimationFrame(fit); } }).observe(stageBody);
-  new ResizeObserver(refreshPositions).observe(story);
+  reduced.addEventListener('change', () => {
+    cancelReveal();
+    root.dataset.comparison = choices.get(active) || 'after';
+    setState(pair()[root.dataset.comparison], false);
+    updateTools();
+  });
+  const fitObserver = new ResizeObserver(() => { if (!fitScheduled) { fitScheduled = true; requestAnimationFrame(fit); } });
+  fitObserver.observe(stageBody);
+  fitObserver.observe(toolbar);
+  new ResizeObserver(() => requestAnimationFrame(refreshPositions)).observe(story);
   document.addEventListener('toggle', refreshPositions, true);
   root.dataset.navigating = 'false';
+  root.dataset.scrolling = 'false';
   root.dataset.transitioning = 'false';
   root.dataset.focusVisible = 'true';
   root.dataset.comparison = 'after';
@@ -544,8 +610,7 @@
   document.fonts.ready.then(() => {
     refreshPositions();
     if (steps.has(initial)) navigate(initial, true);
-    else if (active) navigate(active, true);
-    else if (scrollY <= 1) enter(config.steps[0].id);
-    else onScroll();
+    else if (active !== undefined) navigate(active, true);
+    else enter(model.stepAt(positions, scrollY));
   });
 })();

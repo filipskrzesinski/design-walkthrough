@@ -106,7 +106,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   background: var(--editor);
 }
 .surface { position: relative; width: 100%; height: 100%; border-radius: 12px; background: var(--editor); }
-.stage-body { position: absolute; inset: 0 0 64px; display: flex; align-items: center; justify-content: center; }
+.stage-body { position: absolute; inset: 0 0 var(--review-inset, 64px); display: flex; align-items: center; justify-content: center; }
 .canvas-shell {
   position: relative; flex: none;
 }
@@ -135,7 +135,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 .preview-toolbar {
   position: absolute; right: 12px; bottom: 12px; z-index: 30;
-  display: flex; align-items: center; gap: 1px; padding: 4px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px; padding: 4px;
+  width: max-content; max-width: calc(100% - 24px);
   border-radius: 999px; background: var(--panel);
   backdrop-filter: blur(24px) saturate(.5);
   -webkit-backdrop-filter: blur(24px) saturate(.5);
@@ -168,7 +169,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 .preview-button:active:not(:disabled), .preview-link:active { background: var(--darken-100); }
 .preview-link[hidden] { display: none; }
 .preview.expanded { position: fixed; inset: 0; width: 100vw; height: 100dvh; padding: 8px; z-index: 130; }
-.preview-error { position: absolute; bottom: 64px; left: 16px; right: 16px; z-index: 40; padding: 12px; border-radius: 6px; color: var(--error-600); background: var(--error-50); font-size: 12px; }
+.preview-error { position: absolute; bottom: var(--review-inset, 64px); left: 16px; right: 16px; z-index: 40; padding: 12px; border-radius: 6px; color: var(--error-600); background: var(--error-50); font-size: 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .no-motion * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @keyframes mark-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
@@ -182,7 +183,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   .intro { margin-bottom: 28px; }
   .preview { left: 0; right: 0; width: 100%; height: 45vh; height: 45svh; padding: 0; z-index: 20; }
   .surface { border-radius: 0; }
-  .stage-body { bottom: 52px; }
+  .stage-body { bottom: var(--review-inset, 52px); }
   .preview-toolbar { bottom: 6px; }
   .preview-button, .preview-link { min-width: 34px; min-height: 36px; }
   .comparison button { min-height: 28px; }
@@ -193,8 +194,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 @media (hover: hover) and (pointer: fine) {
   .preview-button:hover:not(:disabled), .preview-link:hover { background: var(--darken-50); color: var(--default-font); }
   .comparison button:hover:not(:disabled) { color: var(--default-font); }
-  .step:not([data-active="true"]):hover { background: var(--darken-50); }
   .back:hover, .evidence summary:hover { color: var(--default-font); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
-@media print { .preview { position: relative; left: auto; height: 500px; break-after: page; } .layout { display: block; } .story { width: 100%; } .step { break-inside: avoid; } .preview-toolbar { display: none; } }
+@media print { .preview { position: relative; left: auto; height: 500px; break-after: page; } .layout { display: block; } .story { width: 100%; } .step { break-inside: avoid; } .preview-toolbar, .story-end { display: none; } }

@@ -16,8 +16,8 @@ from urllib.parse import quote
 
 SKILL = Path(__file__).resolve().parents[1]
 VIEWER = SKILL / 'assets' / 'viewer'
-VERSION = '1.3.1'
-SUPPORTED = ('1.0.0', '1.1.0', '1.2.0', '1.3.0', VERSION)
+VERSION = '1.4.0'
+SUPPORTED = ('1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.3.1', VERSION)
 ID = re.compile(r'^[a-z][a-z0-9-]*$')
 
 def require(condition, message):
@@ -257,7 +257,7 @@ def prepare(input_path, embed):
 
 def check(input_path):
     data, _ = prepare(input_path, False)
-    return {'valid': True, 'scenes': len(data['scenes']), 'steps': len(data['steps']), 'warnings': warnings_for(data)}
+    return {'valid': True, 'checks': {'static': 'passed', 'rendered': 'not-run'}, 'scenes': len(data['scenes']), 'steps': len(data['steps']), 'warnings': warnings_for(data)}
 
 def script_json(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
@@ -333,7 +333,7 @@ def main():
     if not args.check:
         build(args.input, args.output)
     if not args.json:
-        print('Validated' if args.check else str(args.output.resolve()))
+        print('Validated manifest and local resources; browser checks not run' if args.check else str(args.output.resolve()))
 
 if __name__ == '__main__':
     try:

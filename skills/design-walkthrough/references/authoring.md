@@ -1,6 +1,6 @@
-# Authoring contract, version 1.2
+# Authoring contract
 
-The builder accepts 1.0.0, 1.1.0, and 1.2.0 manifests. It normalizes them into scenes. Existing exported files keep their original runtime until rebuilt.
+The builder normalizes supported manifests into scenes. Existing exported files keep their embedded runtime until rebuilt.
 
 ## A scene is one coherent context
 
@@ -37,13 +37,15 @@ For a single scene, the original root `canvas`, `preview`, `baselineState`, and 
 
 Each step has exactly one `state` or `comparison`. A cumulative `state` can name `from`; otherwise its preceding state in the same scene is the transition's start. A comparison supplies explicit endpoints. The sequence is editorial unless evidence establishes its chronology.
 
+Use explicit endpoints when branching among variants; an implicit predecessor can show an unrelated change. For a rationale-only step, set `from` equal to `state`, or use identical comparison endpoints. Before/After and Replay are then disabled while the design provides context.
+
 `intro` and `body` are arrays of paragraph strings or list blocks, such as `{"items":["One","Two"],"ordered":true}`. Narrative text is rendered as text. Use 20–40 words for most steps and one useful design reason. See writing.md.
 
 On entry, a differing pair briefly shows Before and animates to After. `reveal:false` disables this for a step. A manual Before/After choice is remembered on revisit. Replay restores the automatic comparison. Focus resets to visible on entry, remains off through same-step comparison changes, and can be toggled with H.
 
 ## Frame the scene
 
-`view` can contain `desktop` and `mobile` rectangles in full canvas coordinates. A single rectangle is shorthand for both. A scene can have a default view, overridden by a step. Full view temporarily restores the entire scene; Expand gives it the viewport.
+`view` can contain `desktop` and `mobile` rectangles in full canvas coordinates. A single rectangle is shorthand for both. Step overrides inherit each breakpoint independently: a mobile-only override preserves the scene's desktop frame. When no mobile frame exists, desktop is the fallback. Full view temporarily restores the entire scene; Expand gives it the viewport.
 
 Keep a shared camera through the comparison. Both endpoint subjects must fit the frame. Use a mobile detail view for tall captures when fitting the whole screen makes labels illegible. A useful crop may show a control and its neighbors rather than the whole application.
 
@@ -78,6 +80,8 @@ Use `preview.type: "images"` with `preview.reason` explaining the choice. Each s
 
 Focus entries use exactly one named `target` or coordinate `rect`. `beforeFocus` can use the original endpoint's positions. `kind` is `box`, `vline`, or `hline`; `edge` selects a line's right/bottom edge. `radius` sets corners. Large boxes default to an outline; `outline:true` makes that explicit, and `outline:false` opts into a filled large box.
 
+Before uses `beforeFocus` when supplied, otherwise `focus`. If a target is introduced only in After, choose a meaningful Before target or set `beforeFocus:[]`. A target's presence in the source HTML does not establish that it is rendered in every state.
+
 ```json
 {"rect":{"x":40,"y":80,"width":240,"height":120},"outline":true,"radius":12}
 ```
@@ -106,6 +110,6 @@ Use the available browser's inspect, annotation, or comment features for further
 
 ## Build and review
 
-`build.py --check` validates data and paths without encoding media. Warnings flag long copy, repeated notes, portrait framing, and unexplained image fallback. They are review prompts. `--json` emits a machine-readable report.
+`build.py --check` validates data and paths without encoding media. It does not render previews or prove focus targets exist in each state. Warnings flag long copy, repeated notes, portrait framing, and unexplained image fallback. `--json` separates the passed static check from browser checks that have not run.
 
 The walkthrough embeds all assets needed for its presentation. Its lock records viewer version, input/renderer/output hashes, and linked standalone design hashes. Image-only exports omit the HTML adapter and bridge; embedded HTML previews still need that internal bridge. Keep the source files for editing and the original failed paths in verification records.

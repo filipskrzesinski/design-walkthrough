@@ -1,676 +1,482 @@
 {
-  "viewerVersion": "1.2.0",
-  "date": "2026-12-07",
-  "browser": "Desktop browser automation",
+  "viewerVersion": "1.4.0",
   "automatedTests": {
-    "model": 8,
-    "build": 14,
-    "frontmatter": "passed"
+    "model": 12,
+    "build": 14
   },
-  "viewports": [
-    {
-      "width": 1280,
-      "height": 900
-    },
-    {
-      "width": 390,
-      "height": 844
-    }
-  ],
-  "scenarios": {
-    "keyboardDesktop": [
+  "browser": {
+    "endpoints": [
       {
         "fixture": "planner",
-        "step": "unify-details",
-        "state": "final",
-        "passed": true,
-        "actual": {
-          "active": "unify-details",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "final",
-          "scene": "main",
-          "settled": "true",
-          "state": "final",
-          "stepBottom": 704,
-          "stepHeight": 124,
-          "stepTop": 580,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 0
-        }
-      },
-      {
-        "fixture": "planner",
-        "step": "try-dividers",
-        "state": "dividers",
-        "passed": true,
-        "actual": {
-          "active": "try-dividers",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "dividers",
-          "scene": "main",
-          "settled": "true",
-          "state": "dividers",
-          "stepBottom": 512,
-          "stepHeight": 124,
-          "stepTop": 388,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 1
-        }
-      },
-      {
-        "fixture": "planner",
-        "step": "reconsider-dividers",
-        "state": "no-dividers",
-        "passed": true,
-        "actual": {
-          "active": "reconsider-dividers",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "no-dividers",
-          "scene": "main",
-          "settled": "true",
-          "state": "no-dividers",
-          "stepBottom": 572,
-          "stepHeight": 124,
-          "stepTop": 448,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 1
-        }
-      },
-      {
-        "fixture": "planner",
-        "step": "summary",
+        "step": "action-weight",
         "side": "after",
-        "state": "final",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "summary",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "final",
-          "scene": "main",
-          "settled": "true",
-          "state": "final",
-          "stepBottom": 852,
-          "stepHeight": 92,
-          "stepTop": 760,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 0
-        }
-      },
-      {
-        "fixture": "planner",
-        "step": "summary",
-        "side": "before",
         "state": "baseline",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "summary",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "baseline",
-          "scene": "main",
-          "settled": "true",
-          "state": "baseline",
-          "stepBottom": 852,
-          "stepHeight": 92,
-          "stepTop": 760,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 0
-        }
+        "passed": true
       },
-      {
-        "fixture": "planner",
-        "step": "summary",
-        "side": "after",
-        "state": "final",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "summary",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "final",
-          "scene": "main",
-          "settled": "true",
-          "state": "final",
-          "stepBottom": 852,
-          "stepHeight": 92,
-          "stepTop": 760,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 0
-        }
-      },
-      {
-        "fixture": "planner",
-        "step": "summary",
-        "side": "before",
-        "state": "baseline",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "summary",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "baseline",
-          "scene": "main",
-          "settled": "true",
-          "state": "baseline",
-          "stepBottom": 852,
-          "stepHeight": 92,
-          "stepTop": 760,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 0
-        }
-      },
-      {
-        "fixture": "planner",
-        "step": "summary",
-        "replay": true,
-        "state": "final",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "summary",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 0,
-          "rendered": "final",
-          "scene": "main",
-          "settled": "true",
-          "state": "final",
-          "stepBottom": 852,
-          "stepHeight": 92,
-          "stepTop": 760,
-          "transitioning": "false",
-          "viewportHeight": 900,
-          "viewportWidth": 1280,
-          "visibleAnnotations": 0
-        }
-      }
-    ],
-    "mobilePlanner": [
       {
         "fixture": "planner",
         "step": "alignment-rules",
+        "side": "after",
         "state": "baseline",
-        "annotations": 3,
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "alignment-rules",
-          "annotations": 3,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "baseline",
-          "scene": "main",
-          "settled": "true",
-          "state": "baseline",
-          "stepBottom": 673.796875,
-          "stepHeight": 124,
-          "stepTop": 549.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 3
-        }
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "metadata-weight",
+        "side": "after",
+        "state": "baseline",
+        "passed": true
       },
       {
         "fixture": "planner",
         "step": "separate-action",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "separate-action",
+        "side": "after",
         "state": "toolbar",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "separate-action",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "toolbar",
-          "scene": "main",
-          "settled": "true",
-          "state": "toolbar",
-          "stepBottom": 673.796875,
-          "stepHeight": 124,
-          "stepTop": 549.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 1
-        }
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "share-edges",
+        "side": "before",
+        "state": "toolbar",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "share-edges",
+        "side": "after",
+        "state": "alignment",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "try-dividers",
+        "side": "before",
+        "state": "alignment",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "try-dividers",
+        "side": "after",
+        "state": "dividers",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "category-tokens",
+        "side": "before",
+        "state": "dividers",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "category-tokens",
+        "side": "after",
+        "state": "tokens",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "reconsider-dividers",
+        "side": "before",
+        "state": "tokens",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "reconsider-dividers",
+        "side": "after",
+        "state": "no-dividers",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "unify-details",
+        "side": "before",
+        "state": "no-dividers",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "unify-details",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "planner",
+        "step": "summary",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
       },
       {
         "fixture": "planner",
         "step": "summary",
         "side": "after",
         "state": "final",
-        "passed": true,
-        "actual": {
-          "active": "summary",
-          "annotations": 0,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "final",
-          "scene": "main",
-          "settled": "true",
-          "state": "final",
-          "stepBottom": 811.796875,
-          "stepHeight": 92,
-          "stepTop": 719.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 0
-        }
-      }
-    ],
-    "mobileScenes": [
+        "passed": true
+      },
       {
-        "fixture": "multi-scene",
-        "step": "desktop-home",
-        "state": "desktop-after",
-        "scene": "desktop",
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "desktop-home",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "desktop-after",
-          "scene": "desktop",
-          "settled": "true",
-          "state": "desktop-after",
-          "stepBottom": 748.796875,
-          "stepHeight": 152,
-          "stepTop": 596.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 1
-        }
+        "fixture": "dashboard",
+        "step": "metric-group",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "metric-group",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "chart-noise",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "chart-noise",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "overview-detail",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "overview-detail",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "dashboard-summary",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "dashboard",
+        "step": "dashboard-summary",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "starting-slider",
+        "side": "after",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "full-surface",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "full-surface",
+        "side": "after",
+        "state": "full",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "snap-targets",
+        "side": "before",
+        "state": "full",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "snap-targets",
+        "side": "after",
+        "state": "snap",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "slider-summary",
+        "side": "before",
+        "state": "snap",
+        "passed": true
+      },
+      {
+        "fixture": "slider",
+        "step": "slider-summary",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "images",
+        "step": "settings-actions",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "images",
+        "step": "settings-actions",
+        "side": "after",
+        "state": "final",
+        "passed": true
+      },
+      {
+        "fixture": "images",
+        "step": "settings-context",
+        "side": "before",
+        "state": "baseline",
+        "passed": true
+      },
+      {
+        "fixture": "images",
+        "step": "settings-context",
+        "side": "after",
+        "state": "final",
+        "passed": true
       },
       {
         "fixture": "multi-scene",
         "step": "desktop-home",
         "side": "before",
         "state": "desktop-before",
-        "focus": false,
-        "passed": true,
-        "actual": {
-          "active": "desktop-home",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "false",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "desktop-before",
-          "scene": "desktop",
-          "settled": "true",
-          "state": "desktop-before",
-          "stepBottom": 748.796875,
-          "stepHeight": 152,
-          "stepTop": 596.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 0
-        }
-      },
-      {
-        "fixture": "multi-scene",
-        "step": "web-surfaces",
-        "state": "web-after",
-        "scene": "web",
-        "focusReset": true,
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "web-surfaces",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "web-after",
-          "scene": "web",
-          "settled": "true",
-          "state": "web-after",
-          "stepBottom": 687.796875,
-          "stepHeight": 152,
-          "stepTop": 535.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 1
-        }
+        "passed": true
       },
       {
         "fixture": "multi-scene",
         "step": "desktop-home",
-        "state": "desktop-before",
-        "scene": "desktop",
-        "focusReset": true,
-        "readable": true,
-        "passed": true,
-        "actual": {
-          "active": "desktop-home",
-          "annotations": 1,
-          "cameraScrollX": 0,
-          "cameraScrollY": 0,
-          "error": null,
-          "focusVisible": "true",
-          "navigating": "false",
-          "overflow": false,
-          "readingTop": 379.796875,
-          "rendered": "desktop-before",
-          "scene": "desktop",
-          "settled": "true",
-          "state": "desktop-before",
-          "stepBottom": 687.796875,
-          "stepHeight": 152,
-          "stepTop": 535.796875,
-          "transitioning": "false",
-          "viewportHeight": 844,
-          "viewportWidth": 390,
-          "visibleAnnotations": 0
+        "side": "after",
+        "state": "desktop-after",
+        "passed": true
+      },
+      {
+        "fixture": "multi-scene",
+        "step": "web-surfaces",
+        "side": "before",
+        "state": "web-before",
+        "passed": true
+      },
+      {
+        "fixture": "multi-scene",
+        "step": "web-surfaces",
+        "side": "after",
+        "state": "web-after",
+        "passed": true
+      }
+    ],
+    "scrollRoundTrips": [
+      {
+        "fixture": "planner",
+        "viewport": {
+          "width": 1440,
+          "height": 1100
+        },
+        "endStep": "summary",
+        "endScroll": 1519,
+        "maxScroll": 1519,
+        "returnedToOverview": true,
+        "passed": true
+      },
+      {
+        "fixture": "multi-scene",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "endStep": "web-surfaces",
+        "endScroll": 410,
+        "maxScroll": 410,
+        "returnedToOverview": true,
+        "passed": true
+      },
+      {
+        "fixture": "images",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "endStep": "settings-context",
+        "endScroll": 379,
+        "maxScroll": 379,
+        "returnedToOverview": true,
+        "passed": true
+      }
+    ],
+    "diagnostics": {
+      "inheritance": {
+        "height": 360,
+        "width": 560,
+        "x": 20,
+        "y": 20
+      },
+      "before": [
+        {
+          "code": "focus",
+          "message": "Missing preview target: added",
+          "scene": "main",
+          "side": "before",
+          "state": "before",
+          "step": "addition"
         }
-      }
-    ]
-  },
-  "chrome": {
-    "light": {
-      "canvas": {
-        "background": "rgba(0, 0, 0, 0)",
-        "border": "0px",
-        "overflow": "clip",
-        "radius": "0px",
-        "shadow": "none"
-      },
-      "card": {
-        "background": "rgba(0, 0, 0, 0.04)",
-        "border": "0px",
-        "overflow": "visible",
-        "radius": "12px",
-        "shadow": "none"
-      },
-      "controls": [
-        "999px",
-        "999px",
-        "999px",
-        "999px",
-        "999px",
-        "999px",
-        "999px",
-        "999px",
-        "999px"
       ],
-      "editor": {
-        "background": "rgb(240, 240, 240)",
-        "border": "0px",
-        "overflow": "clip",
-        "radius": "12px",
-        "shadow": "none"
+      "after": [],
+      "retained": [
+        {
+          "code": "focus",
+          "message": "Missing preview target: added",
+          "scene": "main",
+          "side": "before",
+          "state": "before",
+          "step": "addition"
+        }
+      ],
+      "autoplayHistory": [
+        {
+          "code": "focus",
+          "message": "Missing preview target: added",
+          "scene": "main",
+          "side": "before",
+          "state": "before",
+          "step": "addition"
+        }
+      ],
+      "clippedCoverage": [
+        {
+          "rect": {
+            "height": 112,
+            "width": 172,
+            "x": 350,
+            "y": 160
+          },
+          "target": "added",
+          "visible": 0.7674418604651163
+        }
+      ],
+      "narrowToolbar": {
+        "controls": [
+          {
+            "bottom": 277,
+            "label": "Previous decision",
+            "left": 18.6484375,
+            "right": 52.6484375
+          },
+          {
+            "bottom": 277,
+            "label": "Next decision",
+            "left": 53.6484375,
+            "right": 87.6484375
+          },
+          {
+            "bottom": 273,
+            "label": "Before",
+            "left": 90.6484375,
+            "right": 146.1015625
+          },
+          {
+            "bottom": 273,
+            "label": "After",
+            "left": 148.1015625,
+            "right": 194.3515625
+          },
+          {
+            "bottom": 277,
+            "label": "Replay change",
+            "left": 197.3515625,
+            "right": 231.3515625
+          },
+          {
+            "bottom": 277,
+            "label": "Show focus overlays",
+            "left": 232.3515625,
+            "right": 266.3515625
+          },
+          {
+            "bottom": 277,
+            "label": "Show full view",
+            "left": 267.3515625,
+            "right": 301.3515625
+          },
+          {
+            "bottom": 314,
+            "label": "Expand preview",
+            "left": 125.5,
+            "right": 159.5
+          },
+          {
+            "bottom": 314,
+            "label": "Open full design in browser",
+            "left": 160.5,
+            "right": 194.5
+          }
+        ],
+        "pageWidth": 320,
+        "stageBottom": 229,
+        "toolbar": {
+          "height": 81,
+          "left": 12,
+          "right": 308,
+          "top": 237
+        },
+        "viewport": [
+          320,
+          720
+        ]
+      }
+    },
+    "reviewControls": {
+      "focusOffPreserved": "false",
+      "focusResets": "true",
+      "fullView": {
+        "height": 440,
+        "width": 800,
+        "x": 0,
+        "y": 0
       },
-      "focusEdge": "color(srgb 0 0.501961 1 / 0.55)",
-      "focusFill": "color(srgb 0 0.501961 1 / 0.16)",
-      "footer": false,
-      "mixed": false
+      "collapsePreservesDecision": "desktop-home",
+      "standalone": {
+        "hasChrome": false,
+        "hasFocus": false,
+        "state": "desktop-after"
+      },
+      "inputValue": "0.73",
+      "inputCamera": [
+        0,
+        0
+      ]
     },
-    "dark": {
-      "card": "rgba(255, 255, 255, 0.04)",
-      "darken50": "rgba(255, 255, 255, 0.04)",
-      "shadow": "none"
-    },
-    "darkFocus": {
-      "card": "rgba(255, 255, 255, 0.035)",
-      "cardShadow": "none",
-      "edge": "color(srgb 0 0.584314 1 / 0.55)",
-      "editor": "rgb(18, 18, 18)",
-      "fill": "color(srgb 0 0.584314 1 / 0.16)"
+    "motion": {
+      "before": "toolbar",
+      "after": "alignment",
+      "intermediateOpacityObserved": true
     }
   },
-  "fullDesign": {
-    "selectedBeforeState": "desktop-before",
-    "sourceBackground": "#efeeec",
-    "sourceFont": "system-ui",
-    "noViewerOrOverlay": true,
-    "numericEntry": {
-      "number": "0.73",
-      "range": "73"
-    }
-  },
-  "resolvedRegressions": [
-    {
-      "issue": "Last-step keyboard selection was replaced by a stale scroll event",
-      "failure": {
-        "active": "unify-details",
-        "annotations": 0,
-        "cameraScrollX": 0,
-        "cameraScrollY": 0,
-        "error": null,
-        "focusVisible": "true",
-        "navigating": "false",
-        "overflow": false,
-        "readingTop": 0,
-        "rendered": "final",
-        "scene": "main",
-        "settled": "true",
-        "state": "final",
-        "stepBottom": 494,
-        "stepHeight": 124,
-        "stepTop": 370,
-        "transitioning": "false",
-        "viewportHeight": 900,
-        "viewportWidth": 1280,
-        "visibleAnnotations": 0
-      },
-      "retest": "keyboardDesktop scenario, including repeated Before/After and Replay",
-      "passed": true
-    },
-    {
-      "check": "numeric entry regression",
-      "original": "select all then type 0.73 was normalized after each keystroke to 0.01",
-      "fix": "defer numeric text formatting until change; synchronize range while typing",
-      "retest": {
-        "number": "0.73",
-        "range": "73"
-      },
-      "passed": true
-    }
+  "testCorrections": [
+    "Image fixture final step is settings-context, rather than settings-actions.",
+    "Motion fixture declares alignment, rather than aligned.",
+    "The diagnostics fixture now declares its default frame on its scene, rather than on the manifest root."
   ],
-  "additionalChecks": [
-    {
-      "check": "user scrolling releases selection",
-      "passed": true,
-      "actual": {
-        "active": "alignment-rules",
-        "annotations": 3,
-        "cameraScrollX": 0,
-        "cameraScrollY": 0,
-        "error": null,
-        "focusVisible": "true",
-        "navigating": "false",
-        "overflow": false,
-        "readingTop": 0,
-        "rendered": "baseline",
-        "scene": "main",
-        "settled": "false",
-        "state": "baseline",
-        "stepBottom": 527,
-        "stepHeight": 124,
-        "stepTop": 403,
-        "transitioning": "false",
-        "viewportHeight": 900,
-        "viewportWidth": 1280,
-        "visibleAnnotations": 3
-      }
-    },
-    {
-      "check": "automatic replay",
-      "passed": true,
-      "before": {
-        "active": "summary",
-        "annotations": 0,
-        "cameraScrollX": 0,
-        "cameraScrollY": 0,
-        "error": null,
-        "focusVisible": "true",
-        "navigating": "false",
-        "overflow": false,
-        "readingTop": 0,
-        "rendered": "baseline",
-        "scene": "main",
-        "settled": "true",
-        "state": "baseline",
-        "stepBottom": 852,
-        "stepHeight": 92,
-        "stepTop": 760,
-        "transitioning": "true",
-        "viewportHeight": 900,
-        "viewportWidth": 1280,
-        "visibleAnnotations": 0
-      },
-      "after": {
-        "active": "summary",
-        "annotations": 0,
-        "cameraScrollX": 0,
-        "cameraScrollY": 0,
-        "error": null,
-        "focusVisible": "true",
-        "navigating": "false",
-        "overflow": false,
-        "readingTop": 0,
-        "rendered": "final",
-        "scene": "main",
-        "settled": "true",
-        "state": "final",
-        "stepBottom": 852,
-        "stepHeight": 92,
-        "stepTop": 760,
-        "transitioning": "false",
-        "viewportHeight": 900,
-        "viewportWidth": 1280,
-        "visibleAnnotations": 0
-      }
-    },
-    {
-      "check": "rapid navigation after reveal begins",
-      "passed": true,
-      "actual": {
-        "active": "action-weight",
-        "annotations": 1,
-        "cameraScrollX": 0,
-        "cameraScrollY": 0,
-        "error": null,
-        "focusVisible": "true",
-        "navigating": "false",
-        "overflow": false,
-        "readingTop": 0,
-        "rendered": "baseline",
-        "scene": "main",
-        "settled": "true",
-        "state": "baseline",
-        "stepBottom": 395,
-        "stepHeight": 124,
-        "stepTop": 271,
-        "transitioning": "false",
-        "viewportHeight": 900,
-        "viewportWidth": 1280,
-        "visibleAnnotations": 1
-      }
-    }
-  ],
-  "scope": "Generic HTML fixtures at desktop and narrow viewports. Browser-native inspection and feedback features are optional."
+  "scope": "Bundled generic HTML and image fixtures at desktop and narrow viewports."
 }

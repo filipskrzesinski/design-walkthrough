@@ -12,6 +12,8 @@ Before building the preview, identify the main subject and what the reader shoul
 
 One coherent scene can contain several views when the relationship is the subject. Separate unrelated platforms and contexts. Do not combine a full screen, duplicate enlarged crops, another platform, labels, and evidence text simply because they are all available.
 
+A local platform variant can share a scene when its task and frame stay the same. Keep the labels and any material surrounding context accurate for each variant.
+
 Avoid an evidence board. The preview demonstrates the design; provenance and qualifications belong in the narrative's evidence disclosure. Do not fill empty space with duplicate views or presentation labels.
 
 ## Preserve fidelity and useful context
@@ -39,6 +41,8 @@ Focus starts on for each entered step. The toolbar and H shortcut hide it for a 
 ## Stage the change
 
 Use cumulative states when they faithfully isolate decisions. With completed work, explain the same endpoints through different focused scenes, or construct clearly labeled explanatory intermediates. Keep related changes together when separating them would produce an incoherent state.
+
+Check the pair against the claim: what must visibly change here? A layout and its matching instructions may be one decision. Platform alternatives need explicit endpoints. A policy that has no visible delta can use the final design as context with comparison controls disabled.
 
 On entry, a differing pair reveals Before, then animates to After. The toolbar lets the reader hold a side or replay the change. A manually chosen side is remembered when the reader revisits the step. Reduced motion and keyboard selection go directly to the resolved state.
 
