@@ -18,7 +18,7 @@ test('every decision and Overview are reachable at short, tall, and narrow viewp
       top=rect.bottom+8;return rect;
     });
     const plan=model.navigationPlan(rects,height,readingTop,48);
-    const maxScroll=Math.max(0,rects.at(-1).bottom+48+plan.endSpace-height);
+    const maxScroll=Math.max(0,rects.at(-1).bottom+plan.startSpace+48+plan.endSpace-height);
     for(const stop of plan.stops){
       assert.ok(stop.top<=maxScroll+0.01,JSON.stringify({height,readingTop,count,intro,stop,maxScroll}));
       assert.equal(model.stepAt(plan.stops,stop.top),stop.id);
@@ -61,6 +61,21 @@ test('readability rejects copy entirely below the viewport',()=>{
 });
 test('long copy is aligned by its start rather than hidden behind the preview',()=>{
   assert.equal(model.navigationPlan([{id:'long',top:900,bottom:1600}],844,380,24).stops[1].top,504);
+});
+test('short decisions land in the reading zone and activate only after their title reaches it',()=>{
+  const plan=model.navigationPlan([{id:'a',top:500,bottom:700},{id:'b',top:720,bottom:920}],900,0,24);
+  assert.equal(500-plan.stops[1].top+100,360);
+  assert.equal(model.stepAt(plan.stops,139),null);
+  assert.equal(model.stepAt(plan.stops,240),'a');
+  assert.equal(model.stepAt(plan.stops,355,'a'),'a');
+  assert.equal(model.stepAt(plan.stops,390,'a'),'b');
+});
+test('leading space keeps Overview distinct even when the entire story is short',()=>{
+  const plan=model.navigationPlan([{id:'a',top:72,bottom:256}],1100,0,24);
+  assert.ok(plan.startSpace>0);
+  assert.ok(plan.stops[1].enter>=48);
+  assert.equal(model.stepAt(plan.stops,0,'a'),null);
+  assert.equal(model.stepAt(plan.stops,plan.stops[1].top,'a'),'a');
 });
 test('view overrides inherit the other breakpoint and retain explicit full view',()=>{
   const desktop={x:20,y:30,width:500,height:400};

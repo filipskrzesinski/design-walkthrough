@@ -203,7 +203,7 @@
       },
       {
         "step": "desktop-home",
-        "state": "desktop-before",
+        "state": "desktop-after",
         "scene": "desktop",
         "focusReset": true,
         "readable": true

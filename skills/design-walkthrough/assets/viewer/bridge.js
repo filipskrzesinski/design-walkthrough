@@ -1,7 +1,6 @@
 (function () {
   'use strict';
-  let stateId = null, requestId = null, revision = 0, initialized = false;
-  const animations = new Set();
+  let stateId = null, requestId = null, revision = 0, initialized = false, lastMeasurement = '';
   const channel = 'design-walkthrough-v1';
   const measure = () => {
     const anchors = {};
@@ -9,40 +8,42 @@
       const r = el.getBoundingClientRect();
       if (r.width && r.height) anchors[el.dataset.focus] = { x:r.x, y:r.y, width:r.width, height:r.height };
     });
-    parent.postMessage({ channel, type:'anchors', stateId, requestId, anchors }, '*');
+    const message = { channel, type:'anchors', stateId, requestId, anchors };
+    const serialized = JSON.stringify(message);
+    if (serialized !== lastMeasurement) {
+      lastMeasurement = serialized;
+      parent.postMessage(message, '*');
+    }
   };
+  const moving = () => document.getAnimations().filter(animation =>
+    ['running', 'pending'].includes(animation.playState) && Number.isFinite(animation.effect?.getComputedTiming().endTime)
+  );
   addEventListener('message', event => {
     if (event.source !== parent || event.data?.channel !== channel || event.data.type !== 'state') return;
-    const state = event.data.state;
+    const { state, motion, reducedMotion } = event.data;
     requestId = event.data.requestId;
     const currentRevision = ++revision;
-    const elements = [...document.querySelectorAll('[data-animate]')];
-    const before = new Map(elements.map(el => [el,el.getBoundingClientRect()]));
-    animations.forEach(animation => animation.cancel());
-    animations.clear();
+    const animate = initialized && motion && !reducedMotion;
+    initialized = true;
     stateId = state.id;
+    document.documentElement.classList.toggle('reduce-motion', !!reducedMotion);
+    document.documentElement.classList.toggle('no-transition', !animate);
+    if (animate) document.documentElement.getBoundingClientRect();
     document.documentElement.dataset.state = state.id;
-    document.documentElement.classList.toggle('reduce-motion', !!event.data.reducedMotion);
     Object.entries(event.data.defaults || {}).forEach(([key,value]) => document.documentElement.style.setProperty(key,String(value)));
     Object.entries(state.values || {}).forEach(([key,value]) => document.documentElement.style.setProperty(key,String(value)));
-    dispatchEvent(new CustomEvent('walkthrough:state', { detail:state }));
-    const animate = initialized && !event.data.reducedMotion;
-    initialized = true;
-    requestAnimationFrame(() => {
-      if(currentRevision !== revision) return;
-      if(animate) elements.forEach(el => {
-        const a=before.get(el), b=el.getBoundingClientRect();
-        if(!a.width||!a.height||!b.width||!b.height) return;
-        const dx=a.x-b.x, dy=a.y-b.y, sx=a.width/b.width, sy=a.height/b.height;
-        if(Math.abs(dx)+Math.abs(dy)+Math.abs(sx-1)+Math.abs(sy-1)<0.01) return;
-        el.style.transformOrigin='0 0';
-        const animation=el.animate([{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
-        animations.add(animation);
-        animation.onfinish=()=>animations.delete(animation);
-      });
-      const follow=()=>{if(currentRevision!==revision)return;measure();if(animations.size)requestAnimationFrame(follow);else parent.postMessage({channel,type:'settled',stateId,requestId},'*');};
-      requestAnimationFrame(follow);
-    });
+    dispatchEvent(new CustomEvent('walkthrough:state', { detail:{ ...state, motion:!!animate, reducedMotion:!!reducedMotion } }));
+    if (!animate) {
+      document.documentElement.getBoundingClientRect();
+      moving().forEach(animation => animation.cancel());
+    }
+    const follow = () => {
+      if (currentRevision !== revision) return;
+      measure();
+      if (moving().length) requestAnimationFrame(follow);
+      else parent.postMessage({ channel, type:'settled', stateId, requestId }, '*');
+    };
+    requestAnimationFrame(follow);
   });
   new ResizeObserver(measure).observe(document.documentElement);
   addEventListener('transitionend', measure);

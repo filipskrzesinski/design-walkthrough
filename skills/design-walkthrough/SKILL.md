@@ -2,7 +2,7 @@
 name: design-walkthrough
 description: Present design changes as an interactive explanation of decisions. Use for screenshots, versions, commits, diffs, PRs, completed design work, or a request to refine and explain a design. Supports visual design, UX, information architecture, and flows with source-matched HTML previews, focused scenes, and animated comparisons.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Design walkthrough
@@ -15,7 +15,7 @@ The bundled viewer styles the presentation. Keep preview styles, fonts, and asse
 
 1. Identify the task, audience, scope, and whether the work is implemented, proposed, or mixed. Resolve exact revisions for a PR or diff. State a reasonable scope assumption; ask only when the choice would materially change the result.
 2. Inspect the changed implementation and the relevant description or design record. Include recorded alternatives and review iterations when they explain the choice. Distinguish human intent, agent-recorded reasoning, and your own assessment.
-3. Visually inspect one relevant bundled example, including a comparison and its reveal. Use the planner for cumulative refinement, the dashboard for a complete screen, the slider for interaction, and the multi-scene example for separate contexts. Reading a manifest alone does not establish how its scene works.
+3. Visually inspect one relevant bundled example, including a transition and its comparison endpoints. Use the planner for cumulative refinement, the dashboard for a complete screen, the slider for interaction, and the multi-scene example for separate contexts. Reading a manifest alone does not establish how its scene works.
 4. Group the work by design question. A step may explain hierarchy, navigation, grouping, a flow, a system response, or a tradeoff. Related implementation edits can form one decision. Several variants of one decision can share a step.
 
 Read [writing.md](references/writing.md) and [composition.md](references/composition.md) before authoring. They set the explanation and framing standard. Read [refinement.md](references/refinement.md) only when doing new design work.
@@ -38,6 +38,8 @@ HTML around screenshots is still an image-backed preview. If HTML cannot match t
 
 Use a separate scene for each coherent context, with its own canvas and endpoints. Add step-specific desktop/mobile views when fitting the full canvas makes the decision too small. A crop must preserve the relationship being explained. Keep Full view and Expand available for context. Use tight focus targets; large regions become outlines to preserve the design's colors.
 
+Keep each HTML scene mounted. Define transitions on the elements that change, using the implementation's motion when available. Animate the relevant spacing, position, or local control change so the reader can follow it. Navigation moves directly to the selected target; Before/After holds an endpoint, and Replay plays the comparison. See the motion contract in authoring.md.
+
 Read [authoring.md](references/authoring.md) for the manifest, scene, view, provenance, and preview contracts. Use the existing renderer unchanged for ordinary work.
 
 ```sh
@@ -55,7 +57,7 @@ Reuse relevant captures and existing component previews when they match the comp
 
 ## Verify the claim and the interaction
 
-Use [verification.md](references/verification.md). Static validation checks the manifest and resources. A fast browser pass checks comparison endpoints for preview errors and clipped subjects. Inspect representative desktop and narrow frames, each distinct interaction type, and one layout reveal. Check wheel-only navigation through the first and last decisions and back to Overview. Inspect raw designs with focus hidden.
+Use [verification.md](references/verification.md). Static validation checks the manifest and resources. A fast browser pass checks comparison endpoints for preview errors and clipped subjects. Inspect representative desktop and narrow frames, each distinct interaction type, and one transition in both directions. Check wheel-only navigation through the first and last decisions and back to Overview. Inspect raw designs with focus hidden.
 
 The communication check is separate: can the reader locate the subject, read the relevant labels, and understand the change at the delivered size? A fitted canvas and visible narrative are insufficient.
 

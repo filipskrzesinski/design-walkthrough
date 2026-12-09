@@ -9,11 +9,12 @@
   const states = new Map(config.states.map(state => [state.id, state]));
   const scenes = new Map(config.scenes.map(scene => [scene.id, scene]));
   const steps = new Map(config.steps.map(step => [step.id, step]));
-  const stepNodes = new Map(), layers = new Map(), marks = new Map(), choices = new Map();
+  const stepNodes = new Map(), layers = new Map(), marks = new Map();
   let active, resolved = config.baselineState, currentScene = states.get(resolved).scene;
   let anchors = {}, scale = 1, view = null, focusVisible = true, context = false, expanded = false;
-  let positions = [], scrollTimer = null, fitScheduled = false, resizing = false, selectionHeld = false, navigation = null;
-  let revealRevision = 0, revealTimer = null, revealing = false, renderRevision = 0, renderDone = null;
+  let positions = [], scrollFrame = null, fitScheduled = false, resizing = false, selectionHeld = false, navigation = null;
+  let replayRevision = 0, replayTimer = null, replaying = false, renderRevision = 0, renderDone = null;
+  let sceneTransition = null, sceneAnimations = [];
   let previewErrors = [];
   const errorHistory = new Map();
   let savedFocus = null, savedOverflow = '';
@@ -99,6 +100,9 @@
     evidence(notes, intro, 'About this comparison');
   }
   inner.append(intro);
+  const startSpace = el('div', 'story-start');
+  startSpace.setAttribute('aria-hidden', 'true');
+  inner.append(startSpace);
   let chapter, chapterName;
   config.steps.forEach(step => {
     if (chapterName !== step.section) {
@@ -114,7 +118,7 @@
     const title = el('button', 'step-title' + (step.title ? '' : ' sr-only'), step.title || step.section);
     title.type = 'button';
     title.setAttribute('aria-controls', 'preview');
-    title.addEventListener('click', event => { event.stopPropagation(); navigate(step.id, event.detail === 0); });
+    title.addEventListener('click', event => { event.stopPropagation(); navigate(step.id); });
     article.append(title);
     const body = el('div', 'step-content');
     blocks(step.body, body);
@@ -168,11 +172,11 @@
     sideButtons[side] = button;
     comparison.append(button);
   });
-  const previousButton = tool('Previous decision', 'previous', event => move(-1, event.detail === 0));
-  const nextButton = tool('Next decision', 'next', event => move(1, event.detail === 0));
-  const replayButton = tool('Replay change', 'replay', () => { choices.delete(active); reveal(false); });
+  const previousButton = tool('Previous decision', 'previous', () => move(-1));
+  const nextButton = tool('Next decision', 'next', () => move(1));
+  const replayButton = tool('Replay change', 'replay', replay);
   const focusButton = tool('Show focus overlays', 'focus', () => setFocus(!focusVisible));
-  const contextButton = tool('Show full view', 'context', () => { context = !context; fit(); updateTools(); });
+  const contextButton = tool('Show full view', 'context', () => { context = !context; preview.classList.toggle('no-motion', reduced.matches); fit(true); updateTools(); });
   const expandButton = tool('Expand preview', 'expand', () => expand(!expanded));
   const openLink = el('a', 'preview-link');
   openLink.setAttribute('aria-label', 'Open full design in browser');
@@ -210,7 +214,7 @@
     errorNode.textContent = errors.map(entry => (entry.side === 'before' ? 'Before: ' : 'After: ') + entry.message).join('; ');
   }
   function error(message) {
-    cancelReveal();
+    cancelReplay();
     setErrors([...previewErrors.filter(entry => entry.message !== message), issue(message)]);
   }
   function validateFocus(focus) {
@@ -219,11 +223,35 @@
     setErrors([...previewErrors.filter(entry => entry.code !== 'focus'), ...missing.map(mark => issue('Missing preview target: ' + mark.target, 'focus'))]);
   }
   function settled() {
-    root.dataset.previewSettled = 'true';
-    draw();
-    const callback = renderDone;
-    renderDone = null;
-    if (callback) callback();
+    presentScene();
+    const revision = renderRevision;
+    const finish = () => {
+      if (revision !== renderRevision) return;
+      root.dataset.previewSettled = 'true';
+      draw();
+      const callback = renderDone;
+      renderDone = null;
+      if (callback) callback();
+    };
+    const animations = [...sceneAnimations, ...layers.get(currentScene).node.getAnimations(), ...overlay.getAnimations()];
+    if (animations.length) Promise.all(animations.map(animation => animation.finished.catch(() => {}))).then(finish);
+    else finish();
+  }
+  function presentScene() {
+    if (!sceneTransition) return;
+    const { from, to, revision } = sceneTransition;
+    sceneTransition = null;
+    to.node.hidden = false;
+    to.node.style.opacity = '1';
+    to.node.style.zIndex = '1';
+    from.node.style.zIndex = '0';
+    sceneAnimations = [
+      from.node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }),
+      to.node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' })
+    ];
+    sceneAnimations[1].finished.then(() => {
+      if (revision === renderRevision) from.node.hidden = true;
+    }).catch(() => {});
   }
   function layerFor(scene) {
     if (layers.has(scene.id)) return layers.get(scene.id);
@@ -240,6 +268,7 @@
         if (message.type === 'error') { error(message.message); return; }
         if (message.stateId !== resolved) return;
         if (message.type === 'anchors') {
+          presentScene();
           anchors = message.anchors;
           root.dataset.renderedState = resolved;
           draw();
@@ -270,6 +299,7 @@
       const previous = layer.currentImage;
       layer.images.forEach(item => { item.hidden = item !== image && item !== previous; if (item !== image && item.tagName === 'VIDEO') item.pause(); });
       image.hidden = false;
+      presentScene();
       root.dataset.renderedState = state.id;
       layer.currentImage = image;
       const finish = () => {
@@ -288,9 +318,15 @@
   function setState(id, motion, callback) {
     const state = states.get(id);
     const scene = scenes.get(state.scene);
+    const previousScene = currentScene;
+    const previousLayer = layers.get(previousScene);
+    motion = motion && !reduced.matches;
+    sceneAnimations.forEach(animation => animation.cancel());
+    sceneAnimations = [];
+    sceneTransition = null;
     resolved = id;
     currentScene = scene.id;
-    anchors = state.anchors || {};
+    anchors = state.anchors || (previousScene === scene.id ? anchors : {});
     renderDone = callback || null;
     const revision = ++renderRevision;
     root.dataset.state = id;
@@ -299,55 +335,55 @@
     delete root.dataset.renderedState;
     setErrors([]);
     const layer = layerFor(scene);
-    layers.forEach((value, key) => { value.node.hidden = key !== scene.id; if (key !== scene.id) value.images.forEach(image => { if (image.tagName === 'VIDEO') image.pause(); }); });
-    shell.style.background = scene.canvas.background || 'transparent';
+    if (motion && previousLayer && previousScene !== scene.id) sceneTransition = { from: previousLayer, to: layer, revision };
+    layers.forEach((value, key) => {
+      value.node.hidden = key !== scene.id && (!sceneTransition || value !== previousLayer);
+      value.node.style.opacity = sceneTransition && key === scene.id ? '0' : '1';
+      if (key !== scene.id) value.images.forEach(image => { if (image.tagName === 'VIDEO') image.pause(); });
+    });
+    preview.classList.toggle('no-motion', !motion);
     status.textContent = state.label;
     updateTools();
-    fit();
-    if (layer.adapter) layer.adapter.render(state, motion && !reduced.matches);
-    else showImage(layer, state, motion && !reduced.matches, revision);
+    fit(motion);
+    if (layer.adapter) layer.adapter.render(state, motion, reduced.matches);
+    else showImage(layer, state, motion, revision);
   }
   function pair() { return model.pairFor(config, active); }
-  function cancelReveal() {
-    revealRevision += 1;
-    clearTimeout(revealTimer);
-    revealTimer = null;
-    revealing = false;
+  function cancelReplay() {
+    replayRevision += 1;
+    clearTimeout(replayTimer);
+    replayTimer = null;
+    replaying = false;
     root.dataset.transitioning = 'false';
     renderDone = null;
   }
-  function reveal(keyboard) {
-    cancelReveal();
-    const revision = revealRevision;
+  function replay() {
+    cancelReplay();
+    const revision = replayRevision;
     const endpoints = pair();
-    const remembered = choices.get(active);
-    if (remembered || endpoints.before === endpoints.after || reduced.matches || keyboard || steps.get(active)?.reveal === false) {
-      root.dataset.comparison = remembered || 'after';
-      setState(endpoints[remembered || 'after'], !keyboard, updateTools);
-      updateTools();
-      return;
-    }
-    revealing = true;
+    if (endpoints.before === endpoints.after || reduced.matches) return;
+    replaying = true;
     root.dataset.transitioning = 'true';
     root.dataset.comparison = 'before';
     updateTools();
     setState(endpoints.before, false, () => {
-      if (revision !== revealRevision) return;
-      revealTimer = setTimeout(() => {
-        if (revision !== revealRevision) return;
+      if (revision !== replayRevision) return;
+      replayTimer = setTimeout(() => {
+        if (revision !== replayRevision) return;
         root.dataset.comparison = 'after';
         updateTools();
         setState(endpoints.after, true, () => {
-          if (revision !== revealRevision) return;
-          revealing = false;
+          if (revision !== replayRevision) return;
+          replaying = false;
           root.dataset.transitioning = 'false';
           updateTools();
         });
       }, 180);
     });
   }
-  function enter(id, keyboard = false) {
+  function enter(id, motion = true) {
     if (active === id) return;
+    cancelReplay();
     active = id;
     focusVisible = true;
     context = false;
@@ -361,14 +397,14 @@
       else title.removeAttribute('aria-current');
     });
     history.replaceState(null, '', id ? '#' + encodeURIComponent(id) : location.pathname + location.search);
-    reveal(keyboard);
+    root.dataset.comparison = 'after';
+    setState(pair().after, motion);
   }
   function choose(side) {
     if (!active) return;
-    cancelReveal();
-    choices.set(active, side);
+    cancelReplay();
     root.dataset.comparison = side;
-    setState(pair()[side], true);
+    setState(pair()[side], false);
     updateTools();
   }
   function setFocus(value) {
@@ -385,7 +421,7 @@
     sideButtons.after.disabled = !hasDelta;
     Object.entries(sideButtons).forEach(([side, button]) => button.setAttribute('aria-pressed', String(side === (root.dataset.comparison || 'after'))));
     replayButton.disabled = !hasDelta || reduced.matches;
-    replayButton.setAttribute('aria-busy', String(revealing));
+    replayButton.setAttribute('aria-busy', String(replaying));
     focusButton.disabled = !(step?.focus?.length || step?.beforeFocus?.length);
     focusButton.setAttribute('aria-pressed', String(focusVisible));
     focusButton.title = focusVisible ? 'Hide focus (H)' : 'Show focus (H)';
@@ -401,7 +437,7 @@
     if (!openLink.hidden) openLink.href = preview.openHref + (preview.openStateLinks ? '#state=' + encodeURIComponent(resolved) : '');
   }
   function draw() {
-    overlay.hidden = !focusVisible;
+    overlay.hidden = !focusVisible || !!sceneTransition;
     const step = steps.get(active);
     const focus = root.dataset.comparison === 'before' ? step?.beforeFocus || step?.focus : step?.focus;
     const retained = new Set();
@@ -413,7 +449,7 @@
       let { x, y, width, height } = rect;
       if (mark.kind === 'vline') { x += mark.edge === 'right' ? width : 0; width = 0; }
       if (mark.kind === 'hline') { y += mark.edge === 'bottom' ? height : 0; height = 0; }
-      const key = active + ':' + resolved + ':' + index;
+      const key = index === 0 ? 'primary' : (mark.target || 'rect') + ':' + index;
       retained.add(key);
       let node = marks.get(key);
       if (!node) {
@@ -422,14 +458,15 @@
         overlay.append(node);
       }
       node.dataset.target = mark.target || 'coordinates';
+      node.classList.toggle('line', mark.kind === 'vline' || mark.kind === 'hline');
       const visibleFraction = Math.round(model.coverage({ x, y, width: width || 4 / scale, height: height || 4 / scale }, view) * 10000) / 10000;
       coverage.push({ target: node.dataset.target, visible: visibleFraction, rect: { x, y, width, height } });
       node.classList.toggle('outline', mark.outline === true || (mark.outline !== false && width * height > view.width * view.height * 0.18));
       Object.assign(node.style, {
-        left: (x - view.x) * scale + 'px', top: (y - view.y) * scale + 'px',
-        width: mark.kind === 'vline' ? '4px' : width * scale + 'px',
-        height: mark.kind === 'hline' ? '4px' : height * scale + 'px',
-        borderRadius: (mark.radius ?? 12) * scale + 'px'
+        left: x + 'px', top: y + 'px',
+        width: mark.kind === 'vline' ? 4 / scale + 'px' : width + 'px',
+        height: mark.kind === 'hline' ? 4 / scale + 'px' : height + 'px',
+        borderRadius: (mark.radius ?? 12) + 'px'
       });
       if (x + Math.max(width, 4) > view.x && y + Math.max(height, 4) > view.y && x < view.x + view.width && y < view.y + view.height) visible += 1;
     });
@@ -438,7 +475,7 @@
     root.dataset.focusCoverage = JSON.stringify(coverage);
     validateFocus(focus);
   }
-  function fit() {
+  function fit(motion = false) {
     fitScheduled = false;
     const inset = (toolbar.offsetHeight ? Math.ceil(surface.clientHeight - toolbar.offsetTop + 8) : 0) + 'px';
     if (preview.style.getPropertyValue('--review-inset') !== inset) preview.style.setProperty('--review-inset', inset);
@@ -449,11 +486,20 @@
       ...view, maxScale: scene.canvas.maxScale || (cropped ? 1.5 : 0.96)
     }, mobile.matches && !expanded);
     scale = size.scale;
-    shell.style.width = size.width + 'px';
-    shell.style.height = size.height + 'px';
+    const compact = mobile.matches && !expanded;
+    const width = Math.max(1, stageBody.clientWidth - (compact ? 32 : 48));
+    const height = Math.max(1, stageBody.clientHeight - (compact ? 32 : 80));
+    shell.style.width = width + 'px';
+    shell.style.height = height + 'px';
+    const transform = `translate(${(width - size.width) / 2 - view.x * scale}px,${(height - size.height) / 2 - view.y * scale}px) scale(${scale})`;
+    const clipPath = `inset(${view.y}px ${scene.canvas.width - view.x - view.width}px ${scene.canvas.height - view.y - view.height}px ${view.x}px)`;
     layers.forEach((layer, id) => {
-      if (id === currentScene) layer.node.style.transform = `translate(${-view.x * scale}px,${-view.y * scale}px) scale(${scale})`;
+      layer.node.classList.toggle('camera-motion', motion && !reduced.matches);
+      if (id === currentScene) Object.assign(layer.node.style, { transform, clipPath, background: scene.canvas.background || 'transparent' });
     });
+    overlay.classList.toggle('camera-motion', motion && !reduced.matches);
+    Object.assign(overlay.style, { transform, clipPath, width: scene.canvas.width + 'px', height: scene.canvas.height + 'px' });
+    overlay.style.setProperty('--mark-stroke', 2 / scale + 'px');
     root.dataset.previewScale = String(scale);
     root.dataset.view = JSON.stringify(view);
     draw();
@@ -462,30 +508,34 @@
     if (expanded) return;
     const rects = [...stepNodes].map(([id, node]) => {
       const rect = node.getBoundingClientRect();
-      return { id, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+      const leading = startSpace.getBoundingClientRect().height;
+      return { id, top: rect.top + scrollY - leading, bottom: rect.bottom + scrollY - leading };
     });
     const last = rects[rects.length - 1];
-    const trailing = endSpace.getBoundingClientRect().top + scrollY - last.bottom + Number.parseFloat(getComputedStyle(story).paddingBottom);
+    const trailing = endSpace.getBoundingClientRect().top + scrollY - last.bottom - startSpace.getBoundingClientRect().height + Number.parseFloat(getComputedStyle(story).paddingBottom);
     const plan = model.navigationPlan(rects, innerHeight, readingTop(), trailing);
     positions = plan.stops;
+    const leading = Math.ceil(plan.startSpace) + 'px';
+    if (startSpace.style.height !== leading) startSpace.style.height = leading;
     const height = Math.ceil(plan.endSpace) + 'px';
     if (endSpace.style.height !== height) endSpace.style.height = height;
   }
   function readingTop() { return mobile.matches ? preview.getBoundingClientRect().bottom : 0; }
   function holdSelection() {
     selectionHeld = true;
-    clearTimeout(scrollTimer);
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = null;
     root.dataset.scrolling = 'false';
   }
-  function navigate(id, keyboard) {
+  function navigate(id, instant = false) {
     const stop = positions.find(item => item.id === id);
     if (!stop) return;
     holdSelection();
     const target = stop.top;
-    const job = { start: scrollY, target, time: performance.now(), duration: keyboard || reduced.matches ? 0 : Math.min(420, Math.max(180, Math.abs(target - scrollY) * 0.15)) };
+    const job = { start: scrollY, target, time: performance.now(), duration: instant || reduced.matches ? 0 : Math.min(420, Math.max(180, Math.abs(target - scrollY) * 0.15)) };
     navigation = job;
     root.dataset.navigating = 'true';
-    enter(id, keyboard);
+    enter(id, !instant);
     function advance(time) {
       if (navigation !== job) return;
       const progress = job.duration ? Math.min(1, (time - job.time) / job.duration) : 1;
@@ -495,10 +545,10 @@
     }
     requestAnimationFrame(advance);
   }
-  function move(direction, keyboard) {
+  function move(direction) {
     const index = config.steps.findIndex(step => step.id === active);
     const next = Math.max(-1, Math.min(config.steps.length - 1, index + direction));
-    navigate(next < 0 ? null : config.steps[next].id, keyboard);
+    navigate(next < 0 ? null : config.steps[next].id);
   }
   function interrupt() {
     selectionHeld = false;
@@ -508,12 +558,13 @@
   }
   function onScroll() {
     if (navigation || expanded || resizing || selectionHeld) return;
-    clearTimeout(scrollTimer);
+    if (scrollFrame !== null) return;
     root.dataset.scrolling = 'true';
-    scrollTimer = setTimeout(() => {
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = null;
       root.dataset.scrolling = 'false';
       if (!navigation && !expanded && !selectionHeld) enter(model.stepAt(positions, scrollY, active));
-    }, 100);
+    });
   }
   function expand(value) {
     expanded = value;
@@ -563,6 +614,10 @@
     if (event.key.toLowerCase() === 'h' && !event.metaKey && !event.ctrlKey && !event.target.closest('input,textarea,[contenteditable]')) {
       if (!focusButton.disabled) { event.preventDefault(); setFocus(!focusVisible); }
     }
+    if (['j', 'k'].includes(event.key.toLowerCase()) && !event.metaKey && !event.ctrlKey && !event.altKey && !event.target.closest('input,textarea,select,[contenteditable]')) {
+      event.preventDefault();
+      move(event.key.toLowerCase() === 'j' ? 1 : -1);
+    }
     if (expanded && event.key === 'Tab') {
       const controls = [...preview.querySelectorAll('button:not(:disabled),a[href],iframe,video')].filter(node => node.getBoundingClientRect().width);
       const first = controls[0], last = controls[controls.length - 1];
@@ -589,12 +644,11 @@
   addEventListener('resize', onResize);
   mobile.addEventListener('change', onResize);
   reduced.addEventListener('change', () => {
-    cancelReveal();
-    root.dataset.comparison = choices.get(active) || 'after';
-    setState(pair()[root.dataset.comparison], false);
+    cancelReplay();
+    setState(pair()[root.dataset.comparison || 'after'], false);
     updateTools();
   });
-  const fitObserver = new ResizeObserver(() => { if (!fitScheduled) { fitScheduled = true; requestAnimationFrame(fit); } });
+  const fitObserver = new ResizeObserver(() => { if (!fitScheduled) { fitScheduled = true; requestAnimationFrame(() => fit()); } });
   fitObserver.observe(stageBody);
   fitObserver.observe(toolbar);
   new ResizeObserver(() => requestAnimationFrame(refreshPositions)).observe(story);

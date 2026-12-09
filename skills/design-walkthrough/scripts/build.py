@@ -16,8 +16,8 @@ from urllib.parse import quote
 
 SKILL = Path(__file__).resolve().parents[1]
 VIEWER = SKILL / 'assets' / 'viewer'
-VERSION = '1.4.0'
-SUPPORTED = ('1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.3.1', VERSION)
+VERSION = '1.5.0'
+SUPPORTED = ('1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.3.1', '1.4.0', VERSION)
 ID = re.compile(r'^[a-z][a-z0-9-]*$')
 
 def require(condition, message):
@@ -230,7 +230,7 @@ def inline_document(path, root, embed=True, with_bridge=True):
     return attach_bridge(document)
 
 def attach_bridge(document):
-    bridge = '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style><script>' + (VIEWER / 'bridge.js').read_text() + '</script>'
+    bridge = '<style>html,body{margin:0;width:100%;height:100%;overflow:hidden}html:is(.reduce-motion,.no-transition) *,html:is(.reduce-motion,.no-transition) *::before,html:is(.reduce-motion,.no-transition) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}</style><script>' + (VIEWER / 'bridge.js').read_text() + '</script>'
     return re.sub(r'</body>', lambda match: bridge + '</body>', document, count=1, flags=re.I) if re.search(r'</body>', document, re.I) else document + bridge
 
 def prepare(input_path, embed):

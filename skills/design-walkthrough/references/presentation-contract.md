@@ -26,14 +26,14 @@ Focus marks use `selection-500`: blue in both themes. Their fill and edge derive
 
 ## Interaction contract
 
-1. Overview and every decision share the same scroll positions for loading, scrolling, and direct navigation. End spacing keeps the last position reachable. A brief settling delay and a small boundary margin prevent accidental changes during tiny scroll movements. Previous/Next provides precise selection.
-2. A differing pair reveals Before, then animates to After. A cumulative step can use an explicit `from` state. Rapid navigation cancels stale reveals.
-3. Before/After holds a complete endpoint. Manual choices are remembered on revisit. Replay restores the automatic reveal.
+1. Scrolling selects decisions during the next animation frame, using a consistent reading zone and a small boundary margin. Direct navigation centers short decisions in that zone; long copy starts below the preview. Leading and trailing space keep Overview and the final decision reachable. Previous/Next and J/K provide precise selection.
+2. Navigation moves directly from the visible design to the selected target. Successive refinements keep their cumulative changes. A new decision cancels stale Replay work.
+3. Before/After immediately shows and holds a complete endpoint within the active decision. Leaving ends inspection; revisit selects After. Replay alone shows Before, then animates to After. `from` supplies a cumulative step's Before endpoint.
 4. Focus starts visible on step entry, can be hidden with the toolbar or H, and stays hidden through same-step comparisons. Large regions default to outlines.
-5. Each scene owns its preview and endpoints. A detail view uses a stable camera for the pair; Full view restores context, and Expand gives it the viewport.
+5. Each scene owns its preview and endpoints. The preview aperture stays stable while a camera move pans or zooms to the authored view. A comparison shares its camera; Full view restores context, and Expand gives it the viewport.
 6. The preview is fixed so review-control focus cannot select another decision through browser scrolling. Camera clips are non-scrolling; focusing an HTML control cannot shift the crop.
-7. HTML scenes keep their document between steps. The reader's input is separate from presentation presets. An internal script coordinates state and geometry with the isolated preview.
-8. Keyboard selection and reduced motion resolve directly. Explicit replay remains available unless reduced motion is active.
+7. HTML scenes keep their document and stay opaque between versions. The preview owns its property transitions and local entrances; the viewer tracks geometry without scaling text or adding another fade. A different scene crossfades once its preview is ready. Captures use a simple crossfade because their elements cannot move independently. The reader's input is separate from presentation presets.
+8. Wheel, pointer, and keyboard story navigation use the same design motion. Endpoint inspection resolves immediately. The system reduced-motion preference is passed separately and disables motion, including Replay.
 9. Current preview errors belong to the active step, state, and side. They clear on recovery; diagnostic history retains the failure for verification. Focus coverage reports clipped targets without changing the authored frame.
 
 ## Full design pages
@@ -48,4 +48,4 @@ Use the coding agent's available browser inspection, annotation, or commenting c
 
 Separate mechanical checks from communication review. A correctly fitted canvas does not establish that the subject is clear or its labels readable. Inspect a relevant desktop view, the hardest narrow view, and the unmarked design. Follow verification.md for a bounded smoke pass or a maintainer regression pass.
 
-The model/build tests cover state restoration, scenes, camera fitting, readability, source preservation, and export packaging. Browser scenarios exercise real selection, reveal, review controls, and camera behavior.
+The model/build tests cover state restoration, scenes, camera fitting, readability, source preservation, and export packaging. Browser scenarios exercise live selection, forward/reverse transitions, Replay cancellation, review controls, and camera behavior.

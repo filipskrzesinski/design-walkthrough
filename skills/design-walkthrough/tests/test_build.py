@@ -45,7 +45,7 @@ class BuildTests(unittest.TestCase):
             self.assertIn('\\u003c/script\\u003e',page)
             self.assertNotIn('<script>bad()',page)
             lock=json.loads(output.with_suffix('.lock.json').read_text())
-            self.assertEqual(lock['viewerVersion'],'1.4.0')
+            self.assertEqual(lock['viewerVersion'],'1.5.0')
             self.assertEqual(len(lock['outputSha256']),64)
             self.assertEqual(len(lock['rendererSha256']),64)
 

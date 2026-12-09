@@ -2,7 +2,7 @@
 
 Turn design changes into an interactive explanation of the decisions behind them. Start from completed work, screenshots, a diff, or a pull request. The skill can also guide refinement when asked.
 
-The viewer includes animated Before/After comparisons, focused scenes, blue overlays that can be hidden, and full-design links. Its styles, scripts, fonts, and examples are bundled. Preview documents retain their own design.
+The viewer includes animated design transitions, precise Before/After inspection, Replay, focused scenes, blue overlays that can be hidden, and full-design links. Its styles, scripts, fonts, and examples are bundled. Preview documents retain their own design.
 
 ## Install
 
@@ -55,7 +55,7 @@ Open `build/planner.html` in a browser. Keep `planner.designs/` beside it so the
 ## Verify
 
 ```sh
-node --test skills/design-walkthrough/tests/model.test.cjs
+node --test skills/design-walkthrough/tests/*.test.cjs
 python3 -m unittest discover -s skills/design-walkthrough/tests -p 'test_*.py'
 ```
 

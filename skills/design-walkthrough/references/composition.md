@@ -44,6 +44,6 @@ Use cumulative states when they faithfully isolate decisions. With completed wor
 
 Check the pair against the claim: what must visibly change here? A layout and its matching instructions may be one decision. Platform alternatives need explicit endpoints. A policy that has no visible delta can use the final design as context with comparison controls disabled.
 
-On entry, a differing pair reveals Before, then animates to After. The toolbar lets the reader hold a side or replay the change. A manually chosen side is remembered when the reader revisits the step. Reduced motion and keyboard selection go directly to the resolved state.
+Navigation animates from the visible design to the selected target. Before/After holds a precise endpoint without animation. Replay explicitly plays the comparison. Leaving a decision ends manual inspection; revisit selects its target again. Reduced motion resolves immediately.
 
 For a flow, use the actual component's interactions where available. Static images can compare views, but cannot establish that navigation or controls work. Do not substitute a code-branch diagram for visible behavior that has not been established.

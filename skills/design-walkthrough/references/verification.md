@@ -25,7 +25,8 @@ Reuse checks for identical states and targets. This health pass does not need a 
 
 - Inspect a representative desktop frame, the hardest narrow frame, and each distinct subject or interaction type. Confirm the viewport actually applied to the tested tab.
 - Check that the visible difference supports the stated decision. A change outside the focused subject does not establish that the subject changed. A reason without a visual delta can use the design as context with comparison disabled.
-- Watch one representative layout reveal, then hold Before and After. End-state captures do not verify motion. Test focus off, focus reset on a new decision, a backward jump, and a scene switch when present.
+- Watch one representative transition forward and backward during scrolling. Confirm that the design goes directly to the target, stays opaque within an HTML scene, and visibly changes the relevant properties. Reverse before a transition finishes, then use keyboard navigation. End-state captures do not verify motion.
+- Hold Before and After: each must show a precise endpoint immediately. Replay the change, then leave before it finishes; stale work must not restore the old decision. Test focus off, focus reset on a new decision, and a scene switch when present.
 - Scroll through the story using the wheel, reach its last decision, and return to Overview. Confirm the initial state and camera return. Click-only navigation can conceal unreachable scroll positions. Check Previous/Next as a precise alternative.
 - Open a full design once. Check the selected state, source controls, and absence of walkthrough overlays. A visual proposal does not establish an implemented product flow.
 
@@ -34,11 +35,11 @@ Keep material assumptions and open questions in the artifact. Preserve failed se
 ## Viewer regression pass
 
 ```sh
-node --test <skill-dir>/tests/model.test.cjs
+node --test <skill-dir>/tests/*.test.cjs
 python3 -m unittest discover -s <skill-dir>/tests -p 'test_*.py'
 ```
 
-Exercise the generic scenarios in `tests/browser-scenarios.json`. Include a tall desktop and a narrow viewport for scroll reachability, small reversals near a boundary, and resizing or expanding evidence. Verify repeated endpoints, reveal cancellation, input persistence, and camera scroll remaining zero.
+Exercise the generic scenarios in `tests/browser-scenarios.json`. Include a tall desktop and a narrow viewport for scroll reachability, small reversals near a boundary, and resizing or expanding evidence. Verify repeated endpoints, Replay cancellation, input persistence, and camera scroll remaining zero. A same-scene camera move must retain its aperture; check the pan or zoom in motion as well as the final crop.
 
 Scenario actions marked `scroll` require wheel or touch input. Do not replace them with clicking a step; they test a different navigation path. `overview:true` expects an empty `data-active-step` at the top of the page.
 

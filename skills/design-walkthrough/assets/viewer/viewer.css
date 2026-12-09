@@ -75,7 +75,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   letter-spacing: 0;
 }
 .step {
-  position: relative; margin: 0 -8px 8px; padding: 16px 12px;
+  position: relative; margin: 0 -8px 16px; padding: 40px 12px; min-height: 192px;
   border-radius: 12px;
   cursor: pointer;
   transition: background-color 150ms var(--ease);
@@ -112,18 +112,19 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
 }
 .canvas-shell, .stage-body, .surface { overflow: clip; }
 .scene-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.camera-motion { transition: transform 300ms cubic-bezier(.22, 1, .36, 1), clip-path 300ms cubic-bezier(.22, 1, .36, 1); }
 .scene-layer[hidden] { display: none; }
 .canvas-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
 .image-state { position: absolute; inset: 0; object-fit: contain; display: block; }
 .image-state[hidden] { display: none; }
-.overlays { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
+.overlays { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; pointer-events: none; overflow: clip; }
 .annotation {
   position: absolute; isolation: isolate; transform: translateZ(0); transform-origin: center;
   animation: mark-in 240ms cubic-bezier(.16, 1, .3, 1) both;
 }
 .annotation::after {
   content: ""; position: absolute; inset: 0;
-  border: 2px solid var(--focus-edge); border-radius: inherit;
+  border: var(--mark-stroke, 2px) solid var(--focus-edge); border-radius: inherit;
   background: var(--focus-fill); mix-blend-mode: plus-lighter;
 }
 .annotation.line::after { border: 0; border-radius: 1px; }

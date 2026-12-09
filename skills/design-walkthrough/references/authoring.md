@@ -35,13 +35,13 @@ For a single scene, the original root `canvas`, `preview`, `baselineState`, and 
 
 ## Decisions and text
 
-Each step has exactly one `state` or `comparison`. A cumulative `state` can name `from`; otherwise its preceding state in the same scene is the transition's start. A comparison supplies explicit endpoints. The sequence is editorial unless evidence establishes its chronology.
+Each step has exactly one `state` or `comparison`. A cumulative `state` can name `from`; otherwise its preceding state in the same scene supplies Before. A comparison supplies explicit endpoints. These endpoints define inspection and Replay. Navigation transitions from the currently visible design to the selected target. The sequence is editorial unless evidence establishes its chronology.
 
 Use explicit endpoints when branching among variants; an implicit predecessor can show an unrelated change. For a rationale-only step, set `from` equal to `state`, or use identical comparison endpoints. Before/After and Replay are then disabled while the design provides context.
 
 `intro` and `body` are arrays of paragraph strings or list blocks, such as `{"items":["One","Two"],"ordered":true}`. Narrative text is rendered as text. Use 20–40 words for most steps and one useful design reason. See writing.md.
 
-On entry, a differing pair briefly shows Before and animates to After. `reveal:false` disables this for a step. A manual Before/After choice is remembered on revisit. Replay restores the automatic comparison. Focus resets to visible on entry, remains off through same-step comparison changes, and can be toggled with H.
+On entry, the viewer selects After directly. Before/After shows a complete endpoint immediately and holds it until the reader leaves the decision. Revisit selects After again. Replay explicitly shows Before, then animates to After. The legacy `reveal` field is accepted but no longer changes entry behavior. Focus resets to visible on entry, remains off through same-step comparisons, and can be toggled with H.
 
 ## Frame the scene
 
@@ -59,20 +59,32 @@ Reuse the real component's markup and styles, tokens, fonts, icons, and assets. 
 
 The preview runs in a persistent sandboxed iframe with no parent DOM or network access. The builder inlines local CSS, scripts, images, and fonts. Paths must stay inside the manifest directory. Bundle modules, CSS imports, nested frames, and `srcset` first.
 
-The bridge sets `document.documentElement.dataset.state`, resets variables from `preview.defaults`, applies `state.values`, and dispatches `walkthrough:state` with the selected state in `event.detail`.
+The bridge sets `document.documentElement.dataset.state`, resets variables from `preview.defaults`, applies `state.values`, and dispatches `walkthrough:state`. Its `event.detail` contains the selected state, `motion`, and the actual `reducedMotion` preference.
 
 ```html
-<section data-focus="content" data-animate>...</section>
+<style>
+.content { padding: 24px; transition: padding 300ms cubic-bezier(.22,1,.36,1); }
+.content[data-final="true"] { padding: 16px; }
+</style>
+<section class="content" data-focus="content">...</section>
 <script>
 addEventListener('walkthrough:state', event => {
-  document.querySelector('.screen').dataset.final = String(event.detail.id === 'final');
+  document.querySelector('.content').dataset.final = String(event.detail.id === 'final');
 });
 </script>
 ```
 
 Use CSS selectors, custom properties, or a complete rendering function. Every state variable needs a reset default. Preserve the reader's input separately from the visual preset; the iframe survives step changes.
 
-`data-focus` names a visible target. Keep names unique among visible elements. `data-animate` opts a wrapper without an authored transform into the 340ms layout transition. Do not mark both an ancestor and descendants. The overlay follows moving geometry. Custom animations must also respect `.reduce-motion`.
+`data-focus` names a visible target. Keep names unique among visible elements. The overlay follows its rendered geometry.
+
+### Motion belongs to the preview
+
+Keep stable elements for successive versions of the same scene. Reuse the source's motion, or define CSS transitions on the properties that explain the change. A spacing decision should visibly change spacing; scaling a wrapper also scales its text and obscures the real change. Keep local entrances and exits local. The viewer keeps the HTML frame opaque and reserves scene crossfades for a change of context. The legacy `data-animate` attribute adds no motion.
+
+Use short, retargetable transitions, usually 150–350 ms. Let a reversal continue from the current visible position. Avoid competing animation owners, full-document rerenders, and `transition:all`. The bridge follows finite animations and updates focus geometry until they settle; infinite decorative animations do not block readiness.
+
+The bridge suppresses CSS transitions for initial state and endpoint inspection with `.no-transition`. `.reduce-motion` reflects the system preference separately. If using JavaScript animation, honor `event.detail.motion`: apply the endpoint immediately when false. Cancel or retarget a previous animation when a new state arrives. Wheel, pointer, and keyboard story navigation use the same design transitions.
 
 ## Use captures when they are more faithful
 

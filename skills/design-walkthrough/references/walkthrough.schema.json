@@ -18,7 +18,8 @@
         "1.2.0",
         "1.3.0",
         "1.3.1",
-        "1.4.0"
+        "1.4.0",
+        "1.5.0"
       ]
     },
     "title": {
@@ -570,7 +571,8 @@
             ]
           },
           "reveal": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Legacy field. Navigation now selects the target state directly; Replay explicitly plays the comparison."
           },
           "sources": {
             "type": "array",
